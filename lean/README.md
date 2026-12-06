@@ -2,7 +2,7 @@
 
 This project formally verifies Theorems 1–2, every numbered lemma, proposition, and corollary (Lemma 10 in the form $M = N^r < p^r m$ used in Proposition 11), and the core inequalities of Remarks 12 and 16 of
 
-> Andrew MacKenzie, *Additive bases of order $r$ whose representation function has second moment $O(x \log x)$* (2026).
+> Andrew MacKenzie, *Additive bases of order $r$ whose representation function has second moment $O(x \log x)$*, Zenodo preprint (2026), [doi:10.5281/zenodo.24896112](https://doi.org/10.5281/zenodo.24896112).
 
 ## Build
 

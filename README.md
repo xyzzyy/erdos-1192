@@ -1,8 +1,10 @@
 # Additive Bases of Order $r$ Whose Representation Function Has Second Moment $O(x \log x)$
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24896112.svg)](https://doi.org/10.5281/zenodo.24896112)
+
 Code, Lean 4 formalization, and paper for
 
-> Andrew MacKenzie, *Additive bases of order $r$ whose representation function has second moment $O(x \log x)$* (2026).
+> Andrew MacKenzie, *Additive bases of order $r$ whose representation function has second moment $O(x \log x)$*, Zenodo preprint (2026), [doi:10.5281/zenodo.24896112](https://doi.org/10.5281/zenodo.24896112).
 
 For a set $A \subseteq \mathbb{N}$ of positive integers, let $f_r(n)$ count the ordered $r$-tuples of elements of $A$ summing to $n$ (with repetitions permitted). Erdős asked whether, for every $r \ge 2$, there is a basis $A$ of order $r$ with $\sum_{n \le x} f_r(n)^2 \ll x$ (Erdős Problem #1192). Ruzsa resolved the case $r = 2$; for $r \ge 3$ the problem remains open, with the Erdős–Tetali theorem giving a second moment of order $x (\log x)^2$.
 
