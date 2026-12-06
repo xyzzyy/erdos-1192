@@ -237,8 +237,7 @@ monotonicity of energy give \eqref{eq:union}.
 
 \section{The digit-graph tiling of \texorpdfstring{$(\Z/p^k\Z)^r$}{(Z/p\textasciicircum{}kZ)\textasciicircum{}r}}\label{sec:tiling}
 
-Fix $r\ge2$ and let $p$ be the least prime with $p>r$, so $p\le 2r$ by
-Bertrand's postulate. Let $k\ge1$, $N=p^k$ and $G=(\ZN)^r$. Coordinates are
+Fix $r\ge2$ and let $p$ be the least prime with $p>r$. Let $k\ge1$, $N=p^k$ and $G=(\ZN)^r$. Coordinates are
 indexed by $\Z/r\Z$. We identify $\ZN$ with $\{0,1,\dots,N-1\}$ and write
 $\operatorname{dig}_d(y)\in\{0,\dots,p-1\}$ for the base-$p$ digit of $y$ at
 place $d$.
@@ -665,7 +664,8 @@ $i$-th colour consists of the integers whose binary digits are supported on
 positions $\equiv i\pmod r$. With $k$ free positions, every position can
 independently carry equal digit sums on both sides of an $r$-term equation, so
 one colour alone has at least $\binom{2r}r^k$ pairs of ordered $r$-tuples with
-equal sums, all at most $X=r2^{rk}$. Since $\binom{2r}r>2^r$, this gives
+equal sums, all at most $X=r2^{rk}$ (omitting $0$ affects only a negligible
+fraction of pairs). Since $\binom{2r}r>2^r$, this gives
 $\sum_{n\le X}f_r(n)^2\gg_r X^{1+c_r}$ along these scales, where
 $c_r=(\log\binom{2r}r)/(r\log2)-1>0$. Conversely, by Cauchy--Schwarz,
 $\sum_{n\le rx}f_r(n)^2\ge|A(x)|^{2r}/(rx)$, so any basis with second moment

@@ -119,7 +119,7 @@ $ sum_(n <= x) f_r (n)^2 <= E_r^ZZ (A(x)). $ <eq-moment-energy>
 
 = The digit-graph tiling of $(ZZ \/ p^k ZZ)^r$ <sec-tiling>
 
-Fix $r >= 2$ and let $p$ be the least prime with $p > r$, so $p <= 2r$ by Bertrand’s postulate. Let $k >= 1$, $N = p^k$, and $G = (ZN)^r$. Coordinates are indexed by $ZZ \/ r ZZ$. We identify $ZN$ with ${0, 1, dots, N - 1}$ and write $dig_d (y) in {0, dots, p - 1}$ for the base-$p$ digit of $y$ at place $d$.
+Fix $r >= 2$ and let $p$ be the least prime with $p > r$. Let $k >= 1$, $N = p^k$, and $G = (ZN)^r$. Coordinates are indexed by $ZZ \/ r ZZ$. We identify $ZN$ with ${0, 1, dots, N - 1}$ and write $dig_d (y) in {0, dots, p - 1}$ for the base-$p$ digit of $y$ at place $d$.
 
 #env("Definition", title: [Digit graphs], italic: false)[
   Let $U = (U_(a, d, v))$ be an array of digits in ${0, dots, p - 1}$, indexed by $1 <= a <= r - 1$, $1 <= d <= k - 1$, and $0 <= v < p^d$. Define
@@ -290,7 +290,7 @@ The last claim follows from monotonicity of energy. #qed
 ] <rem-scope>
 
 #env("Remark", title: [Thin bases], italic: false)[
-  Thinness does not imply a small second moment. In the classical thin bases of Raikov and Stöhr @Rai37 @Sto37 (see also @Cas57 @Sto55 @Nat10), the $i$-th colour consists of the integers whose binary digits are supported on positions $equiv i modop r$. With $k$ free positions, every position can independently carry equal digit sums on both sides of an $r$-term equation, so one colour alone has at least $binom(2r, r)^k$ pairs of ordered $r$-tuples with equal sums, all at most $X = r 2^(r k)$. Since $binom(2r, r) > 2^r$, this gives $sum_(n <= X) f_r (n)^2 attach(>>, br: r) X^(1 + c_r)$ along these scales, where $c_r = (log binom(2r, r)) / (r log 2) - 1 > 0$. Conversely, by Cauchy–Schwarz, $sum_(n <= r x) f_r (n)^2 >= (|A(x)|^(2r)) / (r x)$, so any basis with second moment $O_r (x log x)$ satisfies $|A(x)| = O_r (x^(1/r) (log x)^(1/(2r)))$.
+  Thinness does not imply a small second moment. In the classical thin bases of Raikov and Stöhr @Rai37 @Sto37 (see also @Cas57 @Sto55 @Nat10), the $i$-th colour consists of the integers whose binary digits are supported on positions $equiv i modop r$. With $k$ free positions, every position can independently carry equal digit sums on both sides of an $r$-term equation, so one colour alone has at least $binom(2r, r)^k$ pairs of ordered $r$-tuples with equal sums, all at most $X = r 2^(r k)$ (omitting $0$ affects only a negligible fraction of pairs). Since $binom(2r, r) > 2^r$, this gives $sum_(n <= X) f_r (n)^2 attach(>>, br: r) X^(1 + c_r)$ along these scales, where $c_r = (log binom(2r, r)) / (r log 2) - 1 > 0$. Conversely, by Cauchy–Schwarz, $sum_(n <= r x) f_r (n)^2 >= (|A(x)|^(2r)) / (r x)$, so any basis with second moment $O_r (x log x)$ satisfies $|A(x)| = O_r (x^(1/r) (log x)^(1/(2r)))$.
 ] <rem-RS>
 
 == Numerical check <subsec-numerics>
