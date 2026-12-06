@@ -59,15 +59,15 @@ All declarations are in namespace `Erdos1192`.
 
 - **Energy inequalities** (`Erdos1192/Energy.lean`):
   - `repCount`, `energy`, `energy_mono`, `energy_one`, `energy_translate`, `energy_map_addEquiv`.
-  - Shift bound (`sum_repCount_mul_shift_le`, `card_pairs_shift_le`) — Lemma 2.1.
-  - $L^{2j}$ union inequality on $\mathbb{Z}/m\mathbb{Z}$ and $\mathbb{Z}$ (`energy_biUnion_rpow_le_zmod`, `energy_biUnion_rpow_le_int`) via discrete Fourier analysis — Lemma 2.2.
+  - Shift bound (`sum_repCount_mul_shift_le`, `card_pairs_shift_le`) — Lemma 3.
+  - $L^{2j}$ union inequality on $\mathbb{Z}/m\mathbb{Z}$ and $\mathbb{Z}$ (`energy_biUnion_rpow_le_zmod`, `energy_biUnion_rpow_le_int`) via discrete Fourier analysis — Lemma 4.
 - **Digit-graph tiling and first-moment energy bound** (`Erdos1192/DigitTiling.lean`):
   - `digitGraph`, `digitGraphRot`, `energy_digitGraphRot`.
-  - Exact mixed tiling of $(\mathbb{Z}/p^k\mathbb{Z})^r$ (`exact_tiling`) — Lemma 3.2.
-  - First-moment energy bound (`first_moment_bound`) — Proposition 4.1.
-  - Existence of a good digit table by Markov's inequality (`exists_good_digit_table`) — Corollary 4.2.
+  - Exact mixed tiling of $(\mathbb{Z}/p^k\mathbb{Z})^r$ (`exact_tiling`) — Lemma 6.
+  - First-moment energy bound (`first_moment_bound`) — Proposition 7.
+  - Existence of a good digit table by Markov's inequality (`exists_good_digit_table`) — Corollary 8.
 - **Cyclic transfer with carry translates** (`Erdos1192/CyclicTransfer.lean`):
-  - Base-$N$ encoding (`encode`, `decode`, `encode_injective`) and encoding energy bound (`energy_encode_le`).
+  - Base-$N$ encoding (`encode`, `decode`, `encode_injective`) and encoding energy bound (`energy_encode_le`) — Lemma 9.
   - Reduction modulo $m$ (`energy_mod_le`, with factor $1 + 2jp^r$).
   - Cyclic basis construction, canonical representatives $C_m \subseteq [0, m-1]$ (`exists_cyclic_basis_reps`), and standalone cyclic basis theorem with $r$-color mixed coverage in $\mathbb{Z}/m\mathbb{Z}$ (`cyclic_theorem`) — Theorem 2.
 - **Integer basis** (`Erdos1192/MainTheorem.lean`):
