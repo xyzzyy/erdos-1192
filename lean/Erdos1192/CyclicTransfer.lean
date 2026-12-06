@@ -1015,4 +1015,203 @@ theorem exists_cyclic_basis_reps {p r m : ℕ} (hp : Nat.Prime p) (hpr : r < p)
           exact mul_le_mul h1pk hNr_r (by positivity) (by positivity)
       _ = _ := by ring
 
+/-! ### Standalone cyclic basis theorem (Theorem 2 in the paper) -/
+
+/-- The `i`-th color `B^{(i)} ⊆ ZMod m` of the cyclic basis `cyclicBasis`. -/
+def cyclicBasisColor (p k r m : ℕ) (hp : 0 < p) (hr : 0 < r) (ω : DigitTable p k r) (i : Fin r) :
+    Finset (ZMod m) :=
+  Finset.univ.biUnion fun c : Fin r =>
+    ((digitGraphRot hp hr ω i).image
+      (fun z => encode z - (c.val : ℤ) * ((p ^ k : ℕ) : ℤ) ^ (i.val + 1))).image
+      (fun x : ℤ => (x : ZMod m))
+
+lemma cyclicBasis_eq_biUnion_colors (p k r m : ℕ) (hp : 0 < p) (hr : 0 < r)
+    (ω : DigitTable p k r) :
+    cyclicBasis p k r m hp hr ω = Finset.univ.biUnion (cyclicBasisColor p k r m hp hr ω) := by
+  ext y
+  simp only [cyclicBasis, cyclicBasisColor, Finset.mem_biUnion, Finset.mem_univ, true_and,
+    Prod.exists]
+
+/-- Mixed `r`-color coverage in `ZMod m`: `B^{(0)} + ⋯ + B^{(r-1)} = ZMod m`. -/
+lemma cyclicBasisColor_coverage {p k r m : ℕ} (hp : 0 < p) (hr : 0 < r) (hm : 1 ≤ m)
+    (hNm : m ≤ (p ^ k) ^ r) (ω : DigitTable p k r) (t : ZMod m) :
+    ∃ b : Fin r → ZMod m,
+      (∀ i : Fin r, b i ∈ cyclicBasisColor p k r m hp hr ω i) ∧
+      (∑ i : Fin r, b i) = t := by
+  haveI : NeZero m := ⟨by omega⟩
+  have hNpos : 0 < p ^ k := pow_pos hp k
+  haveI : NeZero (p ^ k) := ⟨hNpos.ne'⟩
+  let bnat : ℕ := t.val
+  have hbnat : bnat < m := ZMod.val_lt t
+  let z : ProdGroup p k r := decode (N := p ^ k) (r := r) bnat
+  have hzb : encode z = (bnat : ℤ) := encode_decode hNpos (lt_of_lt_of_le hbnat hNm)
+  obtain ⟨u, hu⟩ := (exact_tiling hp hr ω).2 z
+  let pt : Fin r → ProdGroup p k r := fun i => rotEquiv hr i (pointOfParam hp ω (u i))
+  have hpt_mem : ∀ i : Fin r, pt i ∈ digitGraphRot hp hr ω i := fun i =>
+    Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ (Finset.mem_univ (u i)))
+  have hcarry_ex : ∀ a : Fin r, ∃ carry : ℕ, carry < r ∧
+      (∑ i : Fin r, (pt i a).val) = (z a).val + carry * (p ^ k) := by
+    intro a
+    have ha_zmod : ((∑ i : Fin r, (pt i a).val : ℕ) : ZMod (p ^ k)) = ((z a).val : ZMod (p ^ k)) := by
+      push_cast
+      simp_rw [ZMod.natCast_zmod_val]
+      simpa [Finset.sum_apply, pt] using congr_fun hu a
+    have hmod : (∑ i : Fin r, (pt i a).val) % (p ^ k) = (z a).val := by
+      have h1 := congr_arg ZMod.val ha_zmod
+      rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt (ZMod.val_lt (z a))] at h1
+      exact h1
+    refine ⟨(∑ i : Fin r, (pt i a).val) / (p ^ k), ?_, ?_⟩
+    · rw [Nat.div_lt_iff_lt_mul hNpos]
+      calc ∑ i : Fin r, (pt i a).val
+          ≤ ∑ _i : Fin r, (p ^ k - 1) := by
+            apply Finset.sum_le_sum; intro i _
+            have := ZMod.val_lt (pt i a); omega
+        _ = r * (p ^ k - 1) := by simp
+        _ < r * (p ^ k) := by
+            have : p ^ k - 1 < p ^ k := by omega
+            exact Nat.mul_lt_mul_of_pos_left this hr
+    · rw [← hmod, mul_comm, Nat.mod_add_div]
+  choose carry hcarry_lt hcarry_eq using hcarry_ex
+  let x : Fin r → ℤ := fun i => encode (pt i) - (carry i : ℤ) * ((p ^ k : ℕ) : ℤ) ^ (i.val + 1)
+  have hx_sum : ∑ i : Fin r, x i = (bnat : ℤ) := by
+    rw [← hzb]
+    simp only [x, Finset.sum_sub_distrib, encode]
+    rw [Finset.sum_comm, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [← Finset.sum_mul]
+    have hca : (∑ i : Fin r, ((pt i a).val : ℤ)) =
+        ((z a).val : ℤ) + (carry a : ℤ) * ((p ^ k : ℕ) : ℤ) := by
+      exact_mod_cast hcarry_eq a
+    rw [hca, pow_succ]; ring
+  refine ⟨fun i => (x i : ZMod m), ?_, ?_⟩
+  · intro i
+    refine Finset.mem_biUnion.mpr ⟨⟨carry i, hcarry_lt i⟩, Finset.mem_univ _, ?_⟩
+    exact Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ (hpt_mem i))
+  · rw [← Int.cast_sum, hx_sum, Int.cast_natCast]
+    exact ZMod.natCast_zmod_val t
+
+/-- **Theorem 2 (Cyclic basis with logarithmic $r$-fold energy).**
+For every $r \ge 2$ there is $C'_r > 0$ such that for every $m \ge 2$ there is a set
+$B = \bigcup_{i < r} B^{(i)} \subseteq \mathbb{Z}/m\mathbb{Z}$ with
+$B^{(0)} + \dots + B^{(r-1)} = \mathbb{Z}/m\mathbb{Z}$, $|B| \le C'_r m^{1/r}$,
+$E_j^{\mathbb{Z}/m\mathbb{Z}}(B) \le C'_r m^{j/r}$ for $1 \le j < r$, and
+$E_r^{\mathbb{Z}/m\mathbb{Z}}(B) \le C'_r m \log m$. -/
+theorem cyclic_theorem {r : ℕ} (hr : 2 ≤ r) :
+    ∃ C' : ℝ, 0 < C' ∧
+      ∀ m : ℕ, 2 ≤ m →
+        ∃ (B_col : Fin r → Finset (ZMod m)) (B : Finset (ZMod m)),
+          B = Finset.univ.biUnion B_col ∧
+          (∀ t : ZMod m, ∃ b : Fin r → ZMod m, (∀ i, b i ∈ B_col i) ∧ (∑ i, b i) = t) ∧
+          (B.card : ℝ) ≤ C' * (m : ℝ) ^ ((1 : ℝ) / (r : ℝ)) ∧
+          (∀ j : ℕ, 1 ≤ j → j < r → (energy j B : ℝ) ≤ C' * (m : ℝ) ^ ((j : ℝ) / (r : ℝ))) ∧
+          (energy r B : ℝ) ≤ C' * (m : ℝ) * Real.log (m : ℝ) := by
+  obtain ⟨p, hpr_le, hp⟩ := Nat.exists_infinite_primes (r + 1)
+  have hpr : r < p := by omega
+  have hp2 : 2 ≤ p := hp.two_le
+  have hr1 : 1 ≤ r := by omega
+  let C' : ℝ := ∑ j ∈ Finset.Icc 1 r, VConst p r j
+  have hV_le : ∀ j, 1 ≤ j → j ≤ r → VConst p r j ≤ C' := fun j hj1 hjr =>
+    Finset.single_le_sum (fun i hi => (VConst_pos hp hpr hr (Finset.mem_Icc.mp hi).1
+      (Finset.mem_Icc.mp hi).2).le) (Finset.mem_Icc.mpr ⟨hj1, hjr⟩)
+  have hC'_pos : 0 < C' :=
+    lt_of_lt_of_le (VConst_pos hp hpr hr le_rfl hr1) (hV_le 1 le_rfl hr1)
+  refine ⟨C', hC'_pos, ?_⟩
+  intro m hm
+  haveI : NeZero m := ⟨by omega⟩
+  set k := depthOfMod p r m hp2 hr1
+  have hk1 : 1 ≤ k := depthOfMod_ge_one p r m hp2 hr1
+  have hNm : m ≤ (p ^ k) ^ r := mod_le_pow_depthOfMod p r m hp2 hr1
+  have hNr : (p ^ k) ^ r < p ^ r * m := pow_depthOfMod_lt p r m hp2 hr1 hm
+  obtain ⟨ω, hω⟩ := exists_good_digit_table hp hpr hr hk1
+  let B_col : Fin r → Finset (ZMod m) := cyclicBasisColor p k r m hp.pos (by omega) ω
+  let B : Finset (ZMod m) := cyclicBasis p k r m hp.pos (by omega) ω
+  have hB_ej : ∀ j : ℕ, 1 ≤ j → j < r →
+      (energy j B : ℝ) ≤ VConst p r j * (m : ℝ) ^ ((j : ℝ) / (r : ℝ)) := by
+    intro j hj1 hjr
+    have hB := energy_cyclicBasis_le_W_mul_H hp hr hm hNr hj1 ω (hω j hj1 hjr.le)
+    have hN_pow : (((p ^ k : ℕ) : ℝ) ^ j) ≤ (p : ℝ) ^ j * (m : ℝ) ^ ((j : ℝ) / (r : ℝ)) := by
+      have h1 : ((p ^ k : ℕ) : ℝ) ^ r ≤ ((p : ℝ) * (m : ℝ) ^ ((1 : ℝ) / (r : ℝ))) ^ r := by
+        have hr_ne : (r : ℝ) ≠ 0 := by exact_mod_cast (show r ≠ 0 by omega)
+        rw [mul_pow, ← Real.rpow_natCast ((m : ℝ) ^ _), ← Real.rpow_mul (by positivity),
+            one_div_mul_cancel hr_ne, Real.rpow_one]
+        exact_mod_cast hNr.le
+      have hN_le : ((p ^ k : ℕ) : ℝ) ≤ (p : ℝ) * (m : ℝ) ^ ((1 : ℝ) / (r : ℝ)) :=
+        le_of_pow_le_pow_left₀ (by omega) (by positivity) h1
+      calc ((p ^ k : ℕ) : ℝ) ^ j
+          ≤ ((p : ℝ) * (m : ℝ) ^ ((1 : ℝ) / (r : ℝ))) ^ j := pow_le_pow_left₀ (by positivity) hN_le j
+        _ = (p : ℝ) ^ j * ((m : ℝ) ^ ((1 : ℝ) / (r : ℝ))) ^ j := mul_pow _ _ j
+        _ = (p : ℝ) ^ j * (m : ℝ) ^ ((j : ℝ) / (r : ℝ)) := by
+            rw [← Real.rpow_natCast ((m : ℝ) ^ _), ← Real.rpow_mul (by positivity), one_div_mul_eq_div]
+    refine hB.trans ?_
+    unfold HBound VConst
+    simp only [hjr, ite_true]
+    have hW_nn : 0 ≤ WConst p r j := by unfold WConst; positivity
+    have hp1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp.one_lt
+    have hden_pos : 0 < (p : ℝ) ^ (r - j) - 1 := by
+      have : (1 : ℝ) < (p : ℝ) ^ (r - j) := one_lt_pow₀ hp1 (by omega)
+      linarith
+    have hfac_nn : 0 ≤ WConst p r j * (j.factorial : ℝ) *
+        (1 + (p : ℝ) ^ (r - 1) / ((p : ℝ) ^ (r - j) - 1)) := by positivity
+    calc WConst p r j *
+          ((j.factorial : ℝ) * (1 + (p : ℝ) ^ (r - 1) / ((p : ℝ) ^ (r - j) - 1)) *
+            ((p ^ k : ℕ) : ℝ) ^ j)
+        = (WConst p r j * (j.factorial : ℝ) * (1 + (p : ℝ) ^ (r - 1) / ((p : ℝ) ^ (r - j) - 1))) *
+            ((p ^ k : ℕ) : ℝ) ^ j := by ring
+      _ ≤ (WConst p r j * (j.factorial : ℝ) * (1 + (p : ℝ) ^ (r - 1) / ((p : ℝ) ^ (r - j) - 1))) *
+            ((p : ℝ) ^ j * (m : ℝ) ^ ((j : ℝ) / (r : ℝ))) :=
+          mul_le_mul_of_nonneg_left hN_pow hfac_nn
+      _ = _ := by ring
+  refine ⟨B_col, B, cyclicBasis_eq_biUnion_colors p k r m hp.pos (by omega) ω,
+    cyclicBasisColor_coverage hp.pos (by omega) (by omega) hNm ω, ?_, ?_, ?_⟩
+  · rw [← energy_one B]
+    simpa only [Nat.cast_one] using (hB_ej 1 le_rfl (by omega)).trans
+      (mul_le_mul_of_nonneg_right (hV_le 1 le_rfl hr1) (by positivity))
+  · intro j hj1 hjr
+    exact (hB_ej j hj1 hjr).trans (mul_le_mul_of_nonneg_right (hV_le j hj1 hjr.le) (by positivity))
+  · have hB := energy_cyclicBasis_le_W_mul_H hp hr hm hNr (by omega) ω (hω r (by omega) le_rfl)
+    have hBr : (energy r B : ℝ) ≤ VConst p r r * (m : ℝ) * Real.log (m : ℝ) := by
+      refine hB.trans ?_
+      unfold HBound VConst
+      simp only [lt_irrefl, ite_false]
+      have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+      have hlog2_le : Real.log 2 ≤ Real.log (m : ℝ) :=
+        Real.log_le_log (by norm_num) (by exact_mod_cast hm)
+      have hk_log : (k : ℝ) ≤ 1 + Real.log (m : ℝ) / ((r : ℝ) * Real.log (p : ℝ)) :=
+        depthOfMod_le_log p r m hp2 hr1 hm
+      have h1pk : 1 + (p : ℝ) ^ (r - 1) * (k : ℝ) ≤
+          ((1 + (p : ℝ) ^ (r - 1)) / Real.log 2 + (p : ℝ) ^ (r - 1) / ((r : ℝ) * Real.log (p : ℝ))) *
+            Real.log (m : ℝ) := by
+        have h1 : 1 + (p : ℝ) ^ (r - 1) * (k : ℝ) ≤
+            (1 + (p : ℝ) ^ (r - 1)) +
+              (p : ℝ) ^ (r - 1) * (Real.log (m : ℝ) / ((r : ℝ) * Real.log (p : ℝ))) := by
+          have hpr_nn : 0 ≤ (p : ℝ) ^ (r - 1) := by positivity
+          nlinarith [mul_le_mul_of_nonneg_left hk_log hpr_nn]
+        have h2 : 1 + (p : ℝ) ^ (r - 1) ≤ (1 + (p : ℝ) ^ (r - 1)) / Real.log 2 * Real.log (m : ℝ) := by
+          rw [div_mul_eq_mul_div, le_div_iff₀ hlog2_pos]
+          exact mul_le_mul_of_nonneg_left hlog2_le (by positivity)
+        have h3 : (p : ℝ) ^ (r - 1) * (Real.log (m : ℝ) / ((r : ℝ) * Real.log (p : ℝ))) =
+            (p : ℝ) ^ (r - 1) / ((r : ℝ) * Real.log (p : ℝ)) * Real.log (m : ℝ) := by ring
+        linarith
+      have hNr_r : ((p ^ k : ℕ) : ℝ) ^ r ≤ (p : ℝ) ^ r * (m : ℝ) := by exact_mod_cast hNr.le
+      have hW_nn : 0 ≤ WConst p r r := by unfold WConst; positivity
+      have hfac_nn : 0 ≤ WConst p r r * (r.factorial : ℝ) := by positivity
+      calc WConst p r r * ((r.factorial : ℝ) * (1 + (p : ℝ) ^ (r - 1) * (k : ℝ)) * ((p ^ k : ℕ) : ℝ) ^ r)
+          = (WConst p r r * (r.factorial : ℝ)) *
+              ((1 + (p : ℝ) ^ (r - 1) * (k : ℝ)) * ((p ^ k : ℕ) : ℝ) ^ r) := by ring
+        _ ≤ (WConst p r r * (r.factorial : ℝ)) *
+              ((((1 + (p : ℝ) ^ (r - 1)) / Real.log 2 +
+                (p : ℝ) ^ (r - 1) / ((r : ℝ) * Real.log (p : ℝ))) * Real.log (m : ℝ)) *
+                ((p : ℝ) ^ r * (m : ℝ))) := by
+            apply mul_le_mul_of_nonneg_left _ hfac_nn
+            exact mul_le_mul h1pk hNr_r (by positivity) (by positivity)
+        _ = _ := by ring
+    have hVr := hV_le r hr1 le_rfl
+    have hlogm_nn : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ m by omega))
+    calc (energy r B : ℝ)
+        ≤ VConst p r r * (m : ℝ) * Real.log (m : ℝ) := hBr
+      _ = VConst p r r * ((m : ℝ) * Real.log (m : ℝ)) := by ring
+      _ ≤ C' * ((m : ℝ) * Real.log (m : ℝ)) := mul_le_mul_of_nonneg_right hVr (by positivity)
+      _ = C' * (m : ℝ) * Real.log (m : ℝ) := by ring
+
 end Erdos1192

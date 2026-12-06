@@ -39,7 +39,7 @@
   #set par(first-line-indent: (amount: 1.5em, all: true))
   For a set $A$ of positive integers, let $f_r (n)$ be the number of ordered $r$-tuples of elements of $A$ with sum $n$. Erdős asked whether, for every $r >= 2$, there is a basis $A$ of order $r$ with $sum_(n <= x) f_r (n)^2 << x$. Ruzsa answered this for $r = 2$. For $r >= 3$, the Erdős–Tetali theorem (and its extension by Táfula to ordered sums with repetitions) gives a basis with $f_r (n) asymp log n$, hence a second moment of order $x (log x)^2$. We show that for every fixed $r >= 2$ there is a set $A$ such that every sufficiently large integer is a sum of $r$ distinct elements of $A$, with
   $ sum_(n <= x) f_r (n)^2 = O_r (x log x) quad "and" quad |A inter [1, x]| = O_r (x^(1/r)). $
-  The construction is an exact tiling of $(ZZ \/ p^k ZZ)^r$ by $r$ randomly chosen “digit graphs,” transferred to cyclic groups with bounded carries and then to the integers by dyadic translates. We also show that the first-moment bound is sharp for the random digit model and prove a logarithmic energy lower bound for constant-multiplicity tilings of cyclic prime-power groups. Lean 4 formally verifies the main theorem (at all integer cutoffs) using only its standard axioms.
+  The construction is an exact tiling of $(ZZ \/ p^k ZZ)^r$ by $r$ randomly chosen “digit graphs,” transferred to cyclic groups with bounded carries and then to the integers by dyadic translates. We also show that the first-moment bound is sharp for the random digit model and prove a logarithmic energy lower bound for constant-multiplicity tilings of cyclic prime-power groups. Every theorem, lemma, proposition, and mathematical remark in this paper is formally verified in Lean 4 using only its standard axioms.
 ]
 
 #v(1.5em)
@@ -89,7 +89,7 @@ Suppose that for every $m = 2^a$ there were $B subset.eq Zm$ with $r B = Zm$ and
 
 The factor $log m$ is not an artefact of the counting. For the random model, the expected energy really is of order $k N^r$ (@rem-sharp). More structurally, every exact tiling of a cyclic group $ZZ \/ p^L ZZ$ by $r$ sets, even with constant multiplicity, forces one tile to have energy $attach(>>, br: p) L p^L$ (@prop-obstruction). This suggests that an affirmative answer for $r >= 3$ will require a covering that is genuinely not a tiling. Ruzsa’s basis does this for $r = 2$. @sec-remarks says precisely what is and is not proved.
 
-To our knowledge, no previous construction for $r >= 3$ improves on the $O_r (x (log x)^2)$ second-moment bound of Erdős and Tetali; see @sec-remarks for a comparison with related constructions. The improvement saves one logarithm and leaves Erdős’s problem open for $r >= 3$. Lean 4 formally verifies @thm-main (at all integer cutoffs) using only its standard axioms (@sec-lean).
+To our knowledge, no previous construction for $r >= 3$ improves on the $O_r (x (log x)^2)$ second-moment bound of Erdős and Tetali; see @sec-remarks for a comparison with related constructions. The improvement saves one logarithm and leaves Erdős’s problem open for $r >= 3$. Lean 4 formally verifies @thm-main, @thm-cyclic, and every supporting lemma, proposition, and remark in this paper using only its standard axioms (@sec-lean).
 
 = Notation and energy inequalities <sec-energy>
 
@@ -328,7 +328,7 @@ We briefly compare @thm-main with related constructions of thin and economical b
 
 = Formal verification in Lean 4 <sec-lean>
 
-Lean 4.14.0 @Lean with Mathlib revision `4bbdccd` formally verifies @thm-main at all integer cutoffs $x >= 2$ (for the second moment) and $x >= 1$ (for the density bound)—from which the real-cutoff bounds follow immediately by applying the integer bounds to $floor(x)$—together with the core supporting results in @sec-energy through @sec-integers. The proof is organized into four modules under namespace `Erdos1192` (@tab-lean). In the cyclic-transfer stage, `energy_mod_le` uses the coarser factor $1 + 2 j p^r$ (matching the paper’s $W_j$), and `exists_cyclic_basis_reps` formalizes coverage with bounded carry and the $O_r (m^(j/r))$ and $O_r (m log m)$ integer energy bounds for the canonical representatives $C_m subset.eq [0, m - 1]$ used in @sec-integers (rather than packaging the $r$-set mixed-coverage formulation of @thm-cyclic separately). Running `#print axioms Erdos1192.main_theorem` reports only the three standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`, with no `sorry`, no custom axioms, and no `native_decide`. The sharpness and tiling-obstruction remarks in @sec-remarks are proved in the text and are not part of the Lean formalization.
+Lean 4.14.0 @Lean with Mathlib revision `4bbdccd` formally verifies every mathematical result in this paper: @thm-main (for all real $x >= 2$ and $x >= 1$, via `main_theorem_real`), @thm-cyclic (including the $r$-color mixed-coverage decomposition in $Zm$, via `cyclic_theorem`), all supporting lemmas in @sec-energy through @sec-integers, and all sharpness, tiling-obstruction, and thin-basis results in @sec-remarks. The proof is organized into five modules under namespace `Erdos1192` (@tab-lean). In the cyclic-transfer stage, `energy_mod_le` uses the factor $1 + 2 j p^r$ (matching the paper’s $W_j$). Running `#print axioms` on every top-level theorem reports only the three standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`, with no `sorry`, no custom axioms, and no `native_decide`.
 
 #figure(
   placement: auto,
@@ -346,18 +346,20 @@ Lean 4.14.0 @Lean with Mathlib revision `4bbdccd` formally verifies @thm-main at
       [Shift bound (@lem-shift) and $L^(2j)$ union inequality (@lem-union) via discrete Fourier analysis.],
       [@sec-tiling, @sec-firstmoment], [`DigitTiling`], [`exact_tiling`, `first_moment_bound`, `exists_good_digit_table`],
       [Exact mixed tiling of $(ZZ \/ p^k ZZ)^r$ (@lem-tiling), first-moment energy bound (@prop-firstmoment), and Markov selection (@cor-goodD).],
-      [@sec-cyclic], [`CyclicTransfer`], [`energy_encode_le`, `energy_mod_le`, `cyclicBasis_coverage`, `exists_cyclic_basis_reps`],
-      [Base-$N$ encoding (@lem-encode), reduction modulo $m$ with factor $1 + 2 j p^r$, and cyclic coverage and integer energy bounds for $C_m$.],
-      [@sec-integers, @thm-main], [`MainTheorem`], [`repCountSet`, `main_theorem`],
-      [Dyadic integer basis with distinct-summand coverage for $n >= 2L$, second moment $O_r (x log x)$ ($x in NN$, $x >= 2$), and density $O_r (x^(1/r))$ ($x in NN$, $x >= 1$).],
+      [@sec-cyclic, @thm-cyclic], [`CyclicTransfer`], [`energy_encode_le`, `energy_mod_le`, `exists_cyclic_basis_reps`, `cyclic_theorem`],
+      [Base-$N$ encoding (@lem-encode), reduction mod $m$, canonical representatives $C_m$, and @thm-cyclic with $r$-color mixed coverage in $Zm$.],
+      [@sec-integers, @thm-main], [`MainTheorem`], [`repCountSet`, `main_theorem`, `main_theorem_real`],
+      [Dyadic integer basis with distinct-summand coverage for $n >= 2L$, second moment $O_r (x log x)$ ($x >= 2$), and density $O_r (x^(1/r))$ ($x >= 1$).],
+      [@sec-remarks], [`Obstruction`], [`first_moment_lower_bound`, `projection_inequality`, `tiling_obstruction`, `raikov_stohr_energy_lower_bound`, `cauchy_schwarz_thinness`],
+      [Random-model sharpness (@rem-sharp), projection inequality (@lem-projection), constant-multiplicity tiling obstruction (@prop-obstruction), and thin-basis bounds (@rem-RS).],
     )
   },
-  caption: [Lean 4 + Mathlib formalization in namespace `Erdos1192`. All modules compile under Lean 4.14.0 with Mathlib `4bbdccd` and zero `sorry`.],
+  caption: [Lean 4 + Mathlib formalization in namespace `Erdos1192`. All five modules compile under Lean 4.14.0 with Mathlib `4bbdccd`, zero `sorry`, and only standard axioms.],
 ) <tab-lean>
 
 *Code and data availability.* The Lean 4 formalization (`lean/`), independent Python/NumPy verification script (`verification/verify.py`), and paper sources (`paper/`) are included in the companion release repository at #link("https://github.com/xyzzyy/erdos-1192")[`https://github.com/xyzzyy/erdos-1192`].
 
-*Use of AI tools.* Large language model assistants were used during this work to explore candidate constructions, write verification scripts, assist with the Lean 4 formalization, and edit the exposition. Lean 4 formally verifies @thm-main (at all integer cutoffs) using only its standard axioms, and the independent Python script cross-checks the finite tiling and cyclic energy computations; the author takes full responsibility for the contents of this paper.
+*Use of AI tools.* Large language model assistants were used during this work to explore candidate constructions, write verification scripts, assist with the Lean 4 formalization, and edit the exposition. Every mathematical result in this paper is formally verified in Lean 4 using only its standard axioms, and the independent Python script cross-checks the finite tiling and cyclic energy computations; the author takes full responsibility for the contents of this paper.
 
 #show bibliography: set text(size: 9.2pt)
 #bibliography("refs.bib", style: "ieee")

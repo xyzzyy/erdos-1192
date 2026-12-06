@@ -517,4 +517,39 @@ theorem main_theorem (r : ℕ) (hr : 2 ≤ r) :
         _ ≤ C * (x : ℝ) ^ ((1 : ℝ) / (r : ℝ)) :=
             mul_le_mul_of_nonneg_right hC_ge_e1 (by positivity)
 
+/-- **Theorem 1 (Real-cutoff formulation).**
+The same basis `A ⊆ ℕ_{>0}` satisfies the second-moment bound for all real `x ≥ 2` and the
+density bound for all real `x ≥ 1`. -/
+theorem main_theorem_real {r : ℕ} (hr : 2 ≤ r) :
+    ∃ (A : Set ℕ) (C : ℝ) (N₀ : ℕ),
+      0 < C ∧
+      (∀ a ∈ A, 0 < a) ∧
+      (∀ n ≥ N₀, ∃ f : Fin r → ℕ, (∀ i, f i ∈ A) ∧ Function.Injective f ∧ (∑ i, f i) = n) ∧
+      (∀ x : ℝ, 2 ≤ x →
+        (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (repCountSet r A n : ℝ) ^ 2) ≤ C * x * Real.log x) ∧
+      (∀ x : ℝ, 1 ≤ x →
+        letI := Classical.decPred (· ∈ A)
+        (((Finset.Icc 1 ⌊x⌋₊).filter (· ∈ A)).card : ℝ) ≤ C * x ^ ((1 : ℝ) / (r : ℝ))) := by
+  classical
+  obtain ⟨A, N₀, C, hC, hpos, hcov, hmom, hdens⟩ := main_theorem r hr
+  refine ⟨A, C, N₀, hC, hpos, hcov, ?_, ?_⟩
+  · intro x hx
+    have hfl_ge : 2 ≤ ⌊x⌋₊ := Nat.le_floor (by exact_mod_cast hx)
+    have hfl_le : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (by linarith)
+    have hfl_pos : (0 : ℝ) < (⌊x⌋₊ : ℝ) := by exact_mod_cast (show 0 < ⌊x⌋₊ by omega)
+    have hlog_le : Real.log (⌊x⌋₊ : ℝ) ≤ Real.log x := Real.log_le_log hfl_pos hfl_le
+    have hlog_nn : 0 ≤ Real.log (⌊x⌋₊ : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast (show 1 ≤ ⌊x⌋₊ by omega))
+    calc (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (repCountSet r A n : ℝ) ^ 2)
+        ≤ C * (⌊x⌋₊ : ℝ) * Real.log (⌊x⌋₊ : ℝ) := hmom ⌊x⌋₊ hfl_ge
+      _ ≤ C * x * Real.log x := by
+          have h1 : C * (⌊x⌋₊ : ℝ) ≤ C * x := mul_le_mul_of_nonneg_left hfl_le hC.le
+          exact mul_le_mul h1 hlog_le hlog_nn (by positivity)
+  · intro x hx
+    have hfl_ge : 1 ≤ ⌊x⌋₊ := Nat.le_floor (by exact_mod_cast hx)
+    have hfl_le : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (by linarith)
+    have hrpow_le : (⌊x⌋₊ : ℝ) ^ ((1 : ℝ) / (r : ℝ)) ≤ x ^ ((1 : ℝ) / (r : ℝ)) :=
+      Real.rpow_le_rpow (by positivity) hfl_le (by positivity)
+    exact (hdens ⌊x⌋₊ hfl_ge).trans (mul_le_mul_of_nonneg_left hrpow_le hC.le)
+
 end Erdos1192
