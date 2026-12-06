@@ -37,8 +37,9 @@ For a set $A$ of positive integers, let $f_r(n)$ be the number of ordered
 $r$-tuples of elements of $A$ with sum $n$. Erd\H{o}s asked whether, for every
 $r\ge 2$, there is a basis $A$ of order $r$ with
 $\sum_{n\le x}f_r(n)^2\ll x$. Ruzsa answered this for $r=2$. For $r\ge 3$, the
-Erd\H{o}s--Tetali theorem gives a basis with $f_r(n)\asymp \log n$, hence a
-second moment of order $x(\log x)^2$. We show that for every fixed $r\ge2$ there
+Erd\H{o}s--Tetali theorem (and its extension by T\'afula to ordered sums with
+repetitions) gives a basis with $f_r(n)\asymp \log n$, hence a second moment of
+order $x(\log x)^2$. We show that for every fixed $r\ge2$ there
 is a set $A$ such that every sufficiently large integer is a sum of $r$ distinct
 elements of $A$, with
 \[
@@ -122,9 +123,11 @@ representations, and of the number of representations by distinct summands.
 By (iii), at most $O_r(x^{j/r})=o(x)$ integers up to $x$ are sums of $j<r$
 elements of $A$, so $A$ has exact order $r$. If one wants every $n\ge 0$, not
 just every large $n$, to be a sum of exactly $r$ elements (as in Erd\H{o}s's
-formulation), replace $A$ by $A\cup\{0\}\cup([1,n_0]\cap\Z)$ for a suitable
-$n_0$. By \eqref{eq:union} below, this changes the constant in (ii) but not the
-bound $O_r(x\log x)$. Distinctness of the summands is then lost for small $n$.
+formulation), replace $A$ by $A'=A\cup\{0\}\cup([1,n_0]\cap\Z)$ for a suitable
+$n_0$. Applying Lemma~\ref{lem:union} to
+$A'\cap[0,x]=(A\cap[1,x])\cup(\{0\}\cup([1,n_0]\cap\Z))$ changes the constant
+in (ii) but not the bound $O_r(x\log x)$. Distinctness of the summands is then
+lost for small $n$.
 
 The main step is a cyclic version, which may be of independent interest. For a
 finite set $B$ in an abelian group $G$ we write $E_j^G(B)$ for its $j$-fold
@@ -166,17 +169,17 @@ The factor $\log m$ is not an artefact of the counting. For the random model,
 the expected energy really is of order $kN^r$ (Remark~\ref{rem:sharp}).
 More structurally, every exact tiling of a cyclic group $\Z/p^L\Z$ by $r$ sets,
 even with constant multiplicity, forces one tile to have energy
-$\gg_p Lp^L$ (Proposition~\ref{prop:obstruction}). The problem for $r\ge3$
-therefore needs a covering that is genuinely not a tiling. Ruzsa's basis does
-this for $r=2$. Section~\ref{sec:remarks} says precisely what is and is not
-proved.
+$\gg_p Lp^L$ (Proposition~\ref{prop:obstruction}). This suggests that an
+affirmative answer for $r\ge3$ will require a covering that is genuinely not a
+tiling. Ruzsa's basis does this for $r=2$. Section~\ref{sec:remarks} says
+precisely what is and is not proved.
 
 To our knowledge, no previous construction for $r\ge3$ improves on the
 $O_r(x(\log x)^2)$ second-moment bound of Erd\H{o}s and Tetali; see
 Section~\ref{sec:remarks} for a comparison with related constructions. The
 improvement saves one logarithm and leaves Erd\H{o}s's problem open for
-$r\ge3$. Lean~4 formally verifies Theorems~\ref{thm:main} and~\ref{thm:cyclic}
-using only its standard axioms (Section~\ref{sec:lean}).
+$r\ge3$. Lean~4 formally verifies Theorem~\ref{thm:main} (at all integer
+cutoffs) using only its standard axioms (Section~\ref{sec:lean}).
 
 \section{Notation and energy inequalities}\label{sec:energy}
 
@@ -721,8 +724,10 @@ Erd\H{o}s's problem \cite{Erd80,EP1192} remains open for $r\ge3$.
 
 Lean~4.14.0 \cite{Lean} with Mathlib revision \texttt{4bbdccd} formally verifies
 Theorem~\ref{thm:main} at all integer cutoffs $x\ge2$ (for the second moment)
-and $x\ge1$ (for the density bound), together with the core supporting results
-in Sections~\ref{sec:energy} through~\ref{sec:integers}. The proof is organized
+and $x\ge1$ (for the density bound)---from which the real-cutoff bounds follow
+immediately by applying the integer bounds to $\lfloor x\rfloor$---together
+with the core supporting results in Sections~\ref{sec:energy}
+through~\ref{sec:integers}. The proof is organized
 into four modules under namespace \texttt{Erdos1192} (Table~\ref{tab:lean}). In
 the cyclic-transfer stage, \texttt{energy\_mod\_le} uses the coarser factor
 $1+2jp^r$ (matching the paper's $W_j$), and \texttt{exists\_cyclic\_basis\_reps}
