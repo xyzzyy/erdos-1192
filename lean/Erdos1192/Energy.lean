@@ -155,7 +155,7 @@ lemma energy_map_addEquiv {H : Type*} [AddCommGroup H] [DecidableEq H]
       rw [← map_sum, ← map_sum, hp.2]
     · ext i <;> simp
 
-/-- Shift Cauchy–Schwarz inequality (equation (1) in the paper):
+/-- Shift Cauchy–Schwarz inequality (Lemma 3 in the paper):
     `∑_t R_{j,D}(t) R_{j,D}(t - u) ≤ E_j(D)`. -/
 lemma sum_repCount_mul_shift_le (j : ℕ) (D : Finset G) (u : G) (S : Finset G) :
     ∑ t ∈ S, repCount j D t * repCount j D (t - u) ≤ energy j D := by
@@ -408,7 +408,7 @@ lemma sum_norm_trigPoly_pow {M : ℕ} [NeZero M] (j : ℕ) (D : Finset (ZMod M))
     simp [sub_eq_zero]
   exact_mod_cast hcomplex
 
-/-- `L^{2j}` union inequality on `ZMod M` (Lemma 2.2 of the paper, cyclic case). -/
+/-- `L^{2j}` union inequality on `ZMod M` (Lemma 4 of the paper, cyclic case). -/
 lemma energy_biUnion_rpow_le_zmod {M : ℕ} [NeZero M] {j : ℕ} (hj : 1 ≤ j)
     {ι : Type*} (s : Finset ι) (D : ι → Finset (ZMod M)) :
     ((energy j (s.biUnion D) : ℝ)) ^ (1 / (2 * j : ℝ))
@@ -531,7 +531,7 @@ lemma energy_int_eq_zmod {j M : ℕ} [NeZero M] (D : Finset ℤ)
       · exact hf1eq i
       · exact hf2eq i
 
-/-- `L^{2j}` union inequality on `ℤ` (Lemma 2.2 of the paper, integer case). -/
+/-- `L^{2j}` union inequality on `ℤ` (Lemma 4 of the paper, integer case). -/
 lemma energy_biUnion_rpow_le_int {j : ℕ} (hj : 1 ≤ j)
     {ι : Type*} (s : Finset ι) (D : ι → Finset ℤ) :
     ((energy j (s.biUnion D) : ℝ)) ^ (1 / (2 * j : ℝ))

@@ -10,7 +10,7 @@ import Erdos1192.CyclicTransfer
 /-!
 # Main Theorem: Additive Bases of Order `r` with Logarithmic Second Moment
 
-This file formalizes Section 6 and Theorem 1.1 of the paper (`paper/xlogx.tex`):
+This file formalizes Section 6 and Theorem 1 of the paper:
 For every integer `r ≥ 2`, there exists a set `A ⊆ ℕ` of positive integers such that:
 1. Every sufficiently large integer `n` is a sum of `r` distinct elements of `A`;
 2. `∑_{1 ≤ n ≤ x} f_{r,A}(n)^2 ≤ C_r * x * log x` for all `x ≥ 2`, where `f_{r,A}(n)` counts
@@ -179,7 +179,7 @@ private lemma dyadic_energy_bound {r j T J : ℕ} (hr : 2 ≤ r) (hj : 1 ≤ j)
   refine hrhs_pow.trans_eq ?_
   ring
 
-/-- **Theorem 1.1 (Erdős Problem #1192, logarithmic second moment).**
+/-- **Theorem 1 (Erdős Problem #1192, second moment `O_r(x log x)`, integer cutoffs).**
 For every integer `r ≥ 2`, there exists a set `A ⊆ ℕ` of positive integers and constants
 `N₀ : ℕ` and `C > 0` such that:
 1. Every `a ∈ A` is positive;

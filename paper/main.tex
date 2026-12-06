@@ -1,3 +1,4 @@
+\pdfoutput=1
 \documentclass[11pt]{amsart}
 
 \usepackage{amsmath,amssymb,amsthm}
@@ -5,7 +6,7 @@
 \usepackage{enumerate}
 \usepackage[hidelinks]{hyperref}
 
-\newtheorem{theorem}{Theorem}[section]
+\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -14,8 +15,6 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\numberwithin{equation}{section}
-
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\E}{\mathbb{E}}
@@ -23,7 +22,7 @@
 \newcommand{\ZN}{\Z/N\Z}
 \newcommand{\Zm}{\Z/m\Z}
 
-\title[Bases of order $r$ with logarithmic second moment]{Additive bases of order $r$ whose representation function has second moment $O(x\log x)$}
+\title[Bases of order $r$ with second moment $O(x\log x)$]{Additive bases of order $r$ whose representation function has second moment $O(x\log x)$}
 \author{Andrew MacKenzie}
 \email{andrew@xyzzyy.dev}
 \urladdr{https://orcid.org/0009-0001-3913-4693}
@@ -31,6 +30,8 @@
 
 \subjclass[2020]{11B13 (primary); 11B34, 05B45 (secondary)}
 \keywords{additive basis, representation function, additive energy, Erd\H{o}s--Tur\'an conjecture, tiling}
+
+\begin{document}
 
 \begin{abstract}
 For a set $A$ of positive integers, let $f_r(n)$ be the number of ordered
@@ -51,12 +52,11 @@ The construction is an exact tiling of $(\Z/p^k\Z)^r$ by $r$ randomly
 chosen ``digit graphs'', transferred to cyclic groups with bounded carries and then
 to the integers by dyadic translates. We also show that the first-moment bound
 is sharp for the random digit model and prove a logarithmic energy lower bound
-for constant-multiplicity tilings of cyclic prime-power groups. Every theorem,
-lemma, proposition, and mathematical remark in this paper is formally verified
-in Lean~4 using only its standard axioms.
+for constant-multiplicity tilings of cyclic prime-power groups. Theorems~1--2,
+every numbered lemma, proposition, and corollary (Lemma~10 in the form used in
+Proposition~11), and the core inequalities of Remarks~12 and~16 are formally
+verified in Lean~4 using only its standard axioms.
 \end{abstract}
-
-\begin{document}
 
 \maketitle
 
@@ -170,7 +170,7 @@ The factor $\log m$ is not an artefact of the counting. For the random model,
 the expected energy really is of order $kN^r$ (Remark~\ref{rem:sharp}).
 More structurally, every exact tiling of a cyclic group $\Z/p^L\Z$ by $r$ sets,
 even with constant multiplicity, forces one tile to have energy
-$\gg_p Lp^L$ (Proposition~\ref{prop:obstruction}). This suggests that an
+$\gg_{p,r} Lp^L$ (Proposition~\ref{prop:obstruction}). This suggests that an
 affirmative answer for $r\ge3$ will require a covering that is genuinely not a
 tiling. Ruzsa's basis does this for $r=2$. Section~\ref{sec:remarks} says
 precisely what is and is not proved.
@@ -180,8 +180,10 @@ $O_r(x(\log x)^2)$ second-moment bound of Erd\H{o}s and Tetali; see
 Section~\ref{sec:remarks} for a comparison with related constructions. The
 improvement saves one logarithm and leaves Erd\H{o}s's problem open for
 $r\ge3$. Lean~4 formally verifies Theorems~\ref{thm:main} and~\ref{thm:cyclic},
-and every supporting lemma, proposition, and remark in this paper, using only
-its standard axioms (Section~\ref{sec:lean}).
+every numbered lemma, proposition, and corollary (Lemma~\ref{lem:reduce} in the
+form used in Proposition~\ref{prop:cyclic}), and the core inequalities of
+Remarks~\ref{rem:sharp} and~\ref{rem:RS}, using only its standard axioms
+(Section~\ref{sec:lean}).
 
 \section{Notation and energy inequalities}\label{sec:energy}
 
@@ -372,8 +374,7 @@ probability at most $1/(2r)$, so with probability at least $1/2$ none occurs.
 Rotations are automorphisms of $G$.
 \end{proof}
 
-From now on $D=D(U)$ for a fixed array $U$ as in Corollary~\ref{cor:goodD}.
-For definiteness, take the lexicographically first one.
+For each $k$, fix an array $U$ as in Corollary~\ref{cor:goodD} and set $D=D(U)$.
 
 \section{Transfer to \texorpdfstring{$\Z/m\Z$}{Z/mZ} with carry translates}\label{sec:cyclic}
 
@@ -643,10 +644,10 @@ argument does not transfer directly. We do not have a proof that
 $E_r^{\Zm}(B_m)\gg m\log m$ for our sets. Remark~\ref{rem:sharp} gives this
 only for the random model in $G$.
 \item There is no stability version. A basis is a covering, not a tiling.
-Adding even one element to a tiling breaks the cyclotomic divisibility at every
-level, so Proposition~\ref{prop:obstruction} says nothing about bases whose
-representation function is merely bounded below. Indeed, for $r=2$ the
-proposition applies to exact tilings, yet Ruzsa's just basis \cite{Ruz90}
+Adding an element to a tiling destroys constant multiplicity, so the hypothesis
+of Proposition~\ref{prop:obstruction} fails; the proposition says nothing about
+bases whose representation function is merely bounded below. Indeed, for $r=2$
+the proposition applies to exact tilings, yet Ruzsa's just basis \cite{Ruz90}
 gives cyclic bases with linear energy. The obstruction is a statement about
 tilings, not about the problem.
 \end{enumerate}
@@ -725,44 +726,49 @@ Erd\H{o}s's problem \cite{Erd80,EP1192} remains open for $r\ge3$.
 \section{Formal verification in Lean~4}\label{sec:lean}
 
 Lean~4.14.0 \cite{Lean} with Mathlib revision \texttt{4bbdccd} formally verifies
-every mathematical result in this paper: Theorem~\ref{thm:main} (for all real
-$x\ge2$ and $x\ge1$, via \texttt{main\_theorem\_real}), Theorem~\ref{thm:cyclic}
-(including the $r$-color mixed-coverage decomposition in $\Zm$, via
-\texttt{cyclic\_theorem}), all supporting lemmas in Sections~\ref{sec:energy}
-through~\ref{sec:integers}, and all sharpness, tiling-obstruction, and
-thin-basis results in Section~\ref{sec:remarks}. The proof is organized into
-five modules under namespace \texttt{Erdos1192} (Table~\ref{tab:lean}). In the
-cyclic-transfer stage, \texttt{energy\_mod\_le} uses the factor $1+2jp^r$
-(matching the paper's $W_j$). Running \texttt{\#print axioms} on every top-level
+Theorem~\ref{thm:main} (for all real $x\ge2$ and $x\ge1$, via
+\texttt{main\_theorem\_real}), Theorem~\ref{thm:cyclic} (including the $r$-color
+mixed-coverage decomposition in $\Zm$, via \texttt{cyclic\_theorem}), every
+numbered lemma, proposition, and corollary in Sections~\ref{sec:energy}
+through~\ref{sec:integers} (Lemma~\ref{lem:reduce} in the form $M=N^r<p^rm$ with
+factor $1+2jp^r$ used in Proposition~\ref{prop:cyclic}), and the core
+inequalities of Remark~\ref{rem:sharp}, Lemma~\ref{lem:projection},
+Proposition~\ref{prop:obstruction}, and Remark~\ref{rem:RS} in
+Section~\ref{sec:remarks}. (In \texttt{Obstruction},
+\texttt{first\_moment\_lower\_bound} is proved via a Fourier-box argument that
+actually gives the lower bound for every digit table $U$, hence on average.) The
+proof is organized into five modules under namespace \texttt{Erdos1192}
+(Table~\ref{tab:lean}). Running \texttt{\#print axioms} on every top-level
 theorem reports only the three standard Lean axioms \texttt{propext},
 \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}, no
 custom axioms, and no \texttt{native\_decide}.
 
 \begin{table}[ht]
 \centering
-\footnotesize
-\begin{tabular}{p{1.6cm}p{2.2cm}p{3.9cm}p{4.3cm}}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.5cm}p{1.9cm}p{3.9cm}p{4.3cm}}
 \toprule
 Paper & Lean module & Key declarations & What Lean verifies \\
 \midrule
 Section~\ref{sec:energy} & \texttt{Energy} &
-\texttt{sum\_repCount\_mul\_shift\_le}, \texttt{energy\_biUnion\_rpow\_le\_zmod}, \texttt{energy\_biUnion\_rpow\_le\_int} &
+\texttt{sum\_\allowbreak repCount\_\allowbreak mul\_\allowbreak shift\_le}, \texttt{energy\_\allowbreak biUnion\_\allowbreak rpow\_le\_zmod}, \texttt{energy\_\allowbreak biUnion\_\allowbreak rpow\_le\_int} &
 Shift bound (Lemma~\ref{lem:shift}) and $L^{2j}$ union inequality (Lemma~\ref{lem:union}) via discrete Fourier analysis. \\
 \addlinespace
 Sections~\ref{sec:tiling}--\ref{sec:firstmoment} & \texttt{DigitTiling} &
-\texttt{exact\_tiling}, \texttt{first\_moment\_bound}, \texttt{exists\_good\_digit\_table} &
+\texttt{exact\_tiling}, \texttt{first\_\allowbreak moment\_\allowbreak bound}, \texttt{exists\_\allowbreak good\_\allowbreak digit\_table} &
 Exact mixed tiling of $(\Z/p^k\Z)^r$ (Lemma~\ref{lem:tiling}), first-moment bound (Proposition~\ref{prop:firstmoment}), and Markov selection (Corollary~\ref{cor:goodD}). \\
 \addlinespace
 Section~\ref{sec:cyclic}, Theorem~\ref{thm:cyclic} & \texttt{CyclicTransfer} &
-\texttt{energy\_encode\_le}, \texttt{energy\_mod\_le}, \texttt{exists\_cyclic\_basis\_reps}, \texttt{cyclic\_theorem} &
+\texttt{energy\_\allowbreak encode\_le}, \texttt{energy\_\allowbreak mod\_le}, \texttt{exists\_\allowbreak cyclic\_\allowbreak basis\_reps}, \texttt{cyclic\_\allowbreak theorem} &
 Base-$N$ encoding (Lemma~\ref{lem:encode}), reduction mod~$m$, canonical representatives $C_m$, and Theorem~\ref{thm:cyclic} with $r$-color mixed coverage in $\Zm$. \\
 \addlinespace
 Section~\ref{sec:integers}, Theorem~\ref{thm:main} & \texttt{MainTheorem} &
-\texttt{repCountSet}, \texttt{main\_theorem}, \texttt{main\_theorem\_real} &
+\texttt{repCountSet}, \texttt{main\_\allowbreak theorem}, \texttt{main\_\allowbreak theorem\_real} &
 Dyadic integer basis with distinct-summand coverage for $n\ge 2L$, second moment $O_r(x\log x)$ ($x\ge2$), and density $O_r(x^{1/r})$ ($x\ge1$). \\
 \addlinespace
 Section~\ref{sec:remarks} & \texttt{Obstruction} &
-\texttt{first\_moment\_lower\_bound}, \texttt{projection\_inequality}, \texttt{tiling\_obstruction}, \texttt{raikov\_stohr\_energy\_lower\_bound}, \texttt{cauchy\_schwarz\_thinness} &
+\texttt{first\_\allowbreak moment\_\allowbreak lower\_bound}, \texttt{projection\_\allowbreak inequality}, \texttt{tiling\_\allowbreak obstruction}, \texttt{raikov\_\allowbreak stohr\_\allowbreak energy\_\allowbreak lower\_bound}, \texttt{cauchy\_\allowbreak schwarz\_\allowbreak thinness} &
 Random-model sharpness (Remark~\ref{rem:sharp}), projection inequality (Lemma~\ref{lem:projection}), tiling obstruction (Proposition~\ref{prop:obstruction}), and thin-basis bounds (Remark~\ref{rem:RS}). \\
 \bottomrule
 \end{tabular}
@@ -779,10 +785,11 @@ verification script (\texttt{verification/verify.py}), and paper sources
 \subsection*{Use of AI tools}
 Large language model assistants were used during this work to explore candidate
 constructions, write verification scripts, assist with the Lean~4 formalization,
-and edit the exposition. Every mathematical result in this paper is formally
-verified in Lean~4 using only its standard axioms, and the independent Python
-script cross-checks the finite tiling and cyclic energy computations; the author
-takes full responsibility for the contents of this paper.
+and edit the exposition. Lean~4 formally verifies Theorems~\ref{thm:main}
+and~\ref{thm:cyclic} and the supporting results detailed in
+Section~\ref{sec:lean} using only its standard axioms, and the independent
+Python script cross-checks the finite tiling and cyclic energy computations; the
+author takes full responsibility for the contents of this paper.
 
 \begin{thebibliography}{99}
 

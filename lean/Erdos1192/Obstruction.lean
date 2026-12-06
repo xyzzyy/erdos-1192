@@ -12,15 +12,15 @@ import Erdos1192.DigitTiling
 /-!
 # Section 7: Sharpness of the Random Model, Tiling Obstruction, and Thin Bases
 
-This file formalizes every mathematical result in Section 7 of the paper:
-- **Remark 11** (`first_moment_lower_bound`): sharpness of the first-moment bound for the
+This file formalizes the core inequalities of Section 7 of the paper:
+- **Remark 12** (`first_moment_lower_bound`): sharpness of the first-moment bound for the
   random digit model at `j = r`, `k ≥ 3`.
-- **Lemma 12** (`projection_inequality`): projection lower bound for `E_r(A) / p^L` in terms
+- **Lemma 13** (`projection_inequality`): projection lower bound for `E_r(A) / p^L` in terms
   of the collision supports `P_j(A)` on `ℤ / p^L ℤ`.
-- **Proposition 13** (`tiling_obstruction`, `tiling_obstruction_superset`): every constant-multiplicity
+- **Proposition 14** (`tiling_obstruction`, `tiling_obstruction_superset`): every constant-multiplicity
   `r`-fold tiling `1_{A_1} * ⋯ * 1_{A_r} ≡ λ` of `ℤ / p^L ℤ` forces average energy
   `≥ (1 - p^{-(r-1)/r})^r * λ * (L + 1) * p^L`.
-- **Remark 15** (`raikov_stohr_energy_lower_bound`, `cauchy_schwarz_thinness`): the
+- **Remark 16** (`raikov_stohr_energy_lower_bound`, `cauchy_schwarz_thinness`): the
   `binom(2r, r)^k` energy lower bound for a Raikov–Stöhr colour and the Cauchy–Schwarz
   converse `|A(x)|^{2r} ≤ r * x * ∑_{n ≤ rx} f_r(n)^2`.
 -/
@@ -30,7 +30,7 @@ open Finset
 
 namespace Erdos1192
 
-/-! ### Part 1: Projection inequality (Lemma 12) and tiling obstruction (Proposition 13) -/
+/-! ### Part 1: Projection inequality (Lemma 13) and tiling obstruction (Proposition 14) -/
 
 section TilingObstruction
 

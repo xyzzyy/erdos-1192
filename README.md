@@ -10,12 +10,12 @@ This paper constructs, for every integer $r \ge 2$, a set $A \subseteq \mathbb{N
 $$\sum_{1 \le n \le x} f_r(n)^2 = O_r(x \log x) \qquad \text{and} \qquad |A \cap [1, x]| = O_r(x^{1/r}).$$
 The construction builds an exact tiling of $(\mathbb{Z}/p^k\mathbb{Z})^r$ by $r$ rotated random digit graphs, transfers it to $\mathbb{Z}/m\mathbb{Z}$ with bounded carry translates, and lifts to $\mathbb{N}$ via dyadic scales.
 
-Every theorem, lemma, proposition, and mathematical remark in the paper—including Theorem 1 at all real cutoffs (`Erdos1192.main_theorem_real`), Theorem 2 in $\mathbb{Z}/m\mathbb{Z}$ (`Erdos1192.cyclic_theorem`), the random-model sharpness bound, the $\mathbb{Z}/p^L\mathbb{Z}$ constant-multiplicity tiling obstruction, and the thin-basis remarks—is formally verified in Lean 4 with Mathlib, using only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+Theorems 1–2 (including real cutoffs in Theorem 1 via `Erdos1192.main_theorem_real` and $r$-color mixed coverage in Theorem 2 via `Erdos1192.cyclic_theorem`), every numbered lemma, proposition, and corollary (Lemma 10 in the form $M = N^r < p^r m$ used in Proposition 11), and the core inequalities of Remarks 12 and 16 are formally verified in Lean 4 with Mathlib, using only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Layout
 
 - `paper/`: Typst source (`main.typ`), BibTeX bibliography (`refs.bib`), compiled PDF (`main.pdf`), arXiv-ready LaTeX source (`main.tex`), and submission tarball (`arxiv.tar.gz`).
-- `lean/`: Lean 4.14.0 + Mathlib formalization of 100% of the mathematical results in the paper across five modules (`Energy`, `DigitTiling`, `CyclicTransfer`, `MainTheorem`, `Obstruction`). See [lean/README.md](lean/README.md) for the exact theorem statements and build commands.
+- `lean/`: Lean 4.14.0 + Mathlib formalization across five modules (`Energy`, `DigitTiling`, `CyclicTransfer`, `MainTheorem`, `Obstruction`). See [lean/README.md](lean/README.md) for the exact theorem statements and build commands.
 - `verification/`: independent Python/NumPy check (`verify.py`) verifying the exact digit-graph tiling, cyclic coverage, and ordered $r$-fold cyclic energy.
 
 ## Building

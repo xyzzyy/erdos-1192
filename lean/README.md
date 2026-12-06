@@ -1,6 +1,6 @@
 # Erdős Problem #1192 ($O_r(x \log x)$ Additive Basis) in Lean 4 + Mathlib
 
-This project formally verifies **every theorem, lemma, proposition, and mathematical remark** of
+This project formally verifies Theorems 1–2, every numbered lemma, proposition, and corollary (Lemma 10 in the form $M = N^r < p^r m$ used in Proposition 11), and the core inequalities of Remarks 12 and 16 of
 
 > Andrew MacKenzie, *Additive bases of order $r$ whose representation function has second moment $O(x \log x)$* (2026).
 
@@ -68,12 +68,12 @@ All declarations are in namespace `Erdos1192`.
   - Existence of a good digit table by Markov's inequality (`exists_good_digit_table`) — Corollary 8.
 - **Cyclic transfer with carry translates** (`Erdos1192/CyclicTransfer.lean`):
   - Base-$N$ encoding (`encode`, `decode`, `encode_injective`) and encoding energy bound (`energy_encode_le`) — Lemma 9.
-  - Reduction modulo $m$ (`energy_mod_le`, with factor $1 + 2jp^r$).
-  - Cyclic basis construction, canonical representatives $C_m \subseteq [0, m-1]$ (`exists_cyclic_basis_reps`), and standalone cyclic basis theorem with $r$-color mixed coverage in $\mathbb{Z}/m\mathbb{Z}$ (`cyclic_theorem`) — Theorem 2.
+  - Reduction modulo $m$ (`energy_mod_le`, for $M = N^r < p^r m$ with factor $1 + 2jp^r$) — Lemma 10 (special case used in Proposition 11).
+  - Cyclic basis construction, canonical representatives $C_m \subseteq [0, m-1]$ (`exists_cyclic_basis_reps`, Proposition 11), and standalone cyclic basis theorem with $r$-color mixed coverage in $\mathbb{Z}/m\mathbb{Z}$ (`cyclic_theorem`) — Theorem 2.
 - **Integer basis** (`Erdos1192/MainTheorem.lean`):
   - Dyadic scale union, distinct-summand coverage for all $n \ge 2L$, $O_r(x \log x)$ second-moment bound, and $O_r(x^{1/r})$ thinness at integer cutoffs (`main_theorem`) and real cutoffs $x \ge 2, x \ge 1$ (`main_theorem_real`) — Theorem 1.
 - **Sharpness, tiling obstruction, and thin bases** (`Erdos1192/Obstruction.lean`):
-  - Random-model sharpness at $j = r$, $k \ge 3$ (`first_moment_lower_bound`) — Remark 11.
-  - Projection inequality on $\mathbb{Z}/p^L\mathbb{Z}$ (`projection_inequality`) — Lemma 12.
-  - Constant-multiplicity tiling obstruction on $\mathbb{Z}/p^L\mathbb{Z}$ (`tiling_obstruction`, `tiling_obstruction_superset`) — Proposition 13.
-  - Raikov–Stöhr thin-basis energy lower bound (`raikov_stohr_energy_lower_bound`) and Cauchy–Schwarz thinness converse (`cauchy_schwarz_thinness`) — Remark 15.
+  - Random-model sharpness at $j = r$, $k \ge 3$ (`first_moment_lower_bound`, via a per-table Fourier-box lower bound) — Remark 12.
+  - Projection inequality on $\mathbb{Z}/p^L\mathbb{Z}$ (`projection_inequality`) — Lemma 13.
+  - Constant-multiplicity tiling obstruction on $\mathbb{Z}/p^L\mathbb{Z}$ (`tiling_obstruction`, `tiling_obstruction_superset`) — Proposition 14.
+  - Raikov–Stöhr thin-basis energy lower bound (`raikov_stohr_energy_lower_bound`) and Cauchy–Schwarz thinness converse (`cauchy_schwarz_thinness`) — Remark 16.
