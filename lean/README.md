@@ -1,0 +1,74 @@
+# Erdős Problem #1192 ($O_r(x \log x)$ Additive Basis) in Lean 4 + Mathlib
+
+This project formally verifies the main theorem (Theorem 1 in `main.pdf` / Theorem 1.1 in `main.tex`, at all integer cutoffs) and the cyclic-basis representative theorem (`exists_cyclic_basis_reps`) of
+
+> Andrew MacKenzie, *Additive bases of order $r$ whose representation function has second moment $O(x \log x)$* (2026).
+
+## Build
+
+Uses Lean `v4.14.0` and Mathlib revision `4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84`. From this directory, fetch the compiled Mathlib cache and build the library:
+
+```sh
+lake exe cache get
+lake build
+```
+
+To print the axiom dependencies of the main theorem:
+
+```sh
+lake env lean --stdin <<'EOF'
+import Erdos1192
+#print axioms Erdos1192.main_theorem
+EOF
+```
+
+Expected output:
+
+```text
+'Erdos1192.main_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+There are no `sorry`, no `admit`, no custom axioms, and no `native_decide`.
+
+## Final theorem
+
+In namespace `Erdos1192` (`Erdos1192/MainTheorem.lean`):
+
+```lean
+noncomputable def repCountSet (r : ℕ) (A : Set ℕ) (n : ℕ) : ℕ :=
+  letI := Classical.decPred (· ∈ A)
+  ((Fintype.piFinset (fun _ : Fin r => (Finset.Icc 1 n).filter (· ∈ A))).filter
+    (fun f : Fin r → ℕ => (∑ i : Fin r, f i) = n)).card
+
+theorem main_theorem (r : ℕ) (hr : 2 ≤ r) :
+    ∃ (A : Set ℕ) (N₀ : ℕ) (C : ℝ),
+      0 < C ∧
+      (∀ a ∈ A, 0 < a) ∧
+      (∀ n : ℕ, N₀ ≤ n →
+        ∃ f : Fin r → ℕ, (∀ i, f i ∈ A) ∧ Function.Injective f ∧ (∑ i : Fin r, f i) = n) ∧
+      (∀ x : ℕ, 2 ≤ x →
+        (∑ n ∈ Finset.Icc 1 x, ((repCountSet r A n : ℝ) ^ 2)) ≤ C * (x : ℝ) * Real.log (x : ℝ)) ∧
+      (∀ x : ℕ, 1 ≤ x →
+        letI := Classical.decPred (· ∈ A)
+        (((Finset.Icc 1 x).filter (· ∈ A)).card : ℝ) ≤ C * (x : ℝ) ^ ((1 : ℝ) / (r : ℝ)))
+```
+
+## Proof coverage
+
+All declarations are in namespace `Erdos1192`.
+
+- **Energy inequalities** (`Erdos1192/Energy.lean`):
+  - `repCount`, `energy`, `energy_mono`, `energy_one`, `energy_translate`, `energy_map_addEquiv`.
+  - Shift bound (`sum_repCount_mul_shift_le`, `card_pairs_shift_le`) — Lemma 2.1.
+  - $L^{2j}$ union inequality on $\mathbb{Z}/m\mathbb{Z}$ and $\mathbb{Z}$ (`energy_biUnion_rpow_le_zmod`, `energy_biUnion_rpow_le_int`) via discrete Fourier analysis — Lemma 2.2.
+- **Digit-graph tiling and first-moment energy bound** (`Erdos1192/DigitTiling.lean`):
+  - `digitGraph`, `digitGraphRot`, `energy_digitGraphRot`.
+  - Exact mixed tiling of $(\mathbb{Z}/p^k\mathbb{Z})^r$ (`exact_tiling`) — Lemma 3.2.
+  - First-moment energy bound (`first_moment_bound`) — Proposition 4.1.
+  - Existence of a good digit table by Markov's inequality (`exists_good_digit_table`) — Corollary 4.2.
+- **Cyclic transfer with carry translates** (`Erdos1192/CyclicTransfer.lean`):
+  - Base-$N$ encoding (`encode`, `decode`, `encode_injective`) and encoding energy bound (`energy_encode_le`) — Lemma 5.1.
+  - Reduction modulo $m$ (`energy_mod_le`, with factor $1 + 2jp^r$).
+  - Cyclic basis construction, coverage, and integer energy bounds for canonical representatives $C_m \subseteq [0, m-1]$ (`cyclicBasis`, `cyclicBasis_coverage`, `energy_cyclicBasis_le_W_mul_H`, `exists_cyclic_basis_reps`).
+- **Integer basis** (`Erdos1192/MainTheorem.lean`):
+  - Dyadic scale union, distinct-summand coverage for all $n \ge 2L$, $O_r(x \log x)$ second-moment bound ($x \in \mathbb{N}$, $x \ge 2$), and $O_r(x^{1/r})$ thinness ($x \in \mathbb{N}$, $x \ge 1$) (`main_theorem`) — Theorem 1 in `main.pdf` / Theorem 1.1 in `main.tex`.

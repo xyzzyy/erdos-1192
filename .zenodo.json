@@ -1,0 +1,22 @@
+{
+  "title": "Additive Bases of Order r Whose Representation Function Has Second Moment O(x log x) — Lean 4 Formalization and Verification Code",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "MacKenzie, Andrew",
+      "orcid": "0009-0001-3913-4693"
+    }
+  ],
+  "keywords": [
+    "additive basis",
+    "representation function",
+    "additive energy",
+    "Erdős Problem 1192",
+    "Erdős-Turán conjecture",
+    "tiling",
+    "Lean 4",
+    "Mathlib",
+    "additive combinatorics"
+  ],
+  "license": "MIT"
+}
