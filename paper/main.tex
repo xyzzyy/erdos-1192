@@ -17,12 +17,13 @@
 
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
 \newcommand{\E}{\mathbb{E}}
-\newcommand{\Prob}{\mathbb{P}}
 \newcommand{\ZN}{\Z/N\Z}
 \newcommand{\Zm}{\Z/m\Z}
+\newcommand{\ZQ}{\Z/Q\Z}
 
-\title[Bases of order $r$ with second moment $O(x\log x)$]{Additive bases of order $r$ whose representation function has second moment $O(x\log x)$}
+\title[Bases of order $r$ with second moment $O(x\log\log x)$]{Additive bases of order $r$ whose representation function has second moment $O(x\log\log x)$}
 \author{Andrew MacKenzie}
 \email{andrew@xyzzyy.dev}
 \urladdr{https://orcid.org/0009-0001-3913-4693}
@@ -35,41 +36,39 @@
 
 \begin{abstract}
 For a set $A$ of positive integers, let $f_r(n)$ be the number of ordered
-$r$-tuples of elements of $A$ with sum $n$. Erd\H{o}s asked whether, for every
-$r\ge 2$, there is a basis $A$ of order $r$ with
-$\sum_{n\le x}f_r(n)^2\ll x$. Ruzsa answered this for $r=2$. For $r\ge 3$, the
-Erd\H{o}s--Tetali theorem (and its extension by T\'afula to ordered sums with
-repetitions) gives a basis with $f_r(n)\asymp \log n$, hence a second moment of
-order $x(\log x)^2$. We show that for every fixed $r\ge2$ there
-is a set $A$ such that every sufficiently large integer is a sum of $r$ distinct
-elements of $A$, with
-\[
-\sum_{n\le x}f_r(n)^2=O_r(x\log x)
-\qquad\text{and}\qquad
-|A\cap[1,x]|=O_r(x^{1/r}).
-\]
-The construction is an exact tiling of $(\Z/p^k\Z)^r$ by $r$ randomly
-chosen ``digit graphs'', transferred to cyclic groups with bounded carries and then
-to the integers by dyadic translates. We also show that the first-moment bound
-is sharp for the random digit model and prove a logarithmic energy lower bound
-for constant-multiplicity tilings of cyclic prime-power groups. Theorems~1--2,
-every numbered lemma, proposition, and corollary (Lemma~10 in the form used in
-Proposition~11), and the core inequalities of Remarks~12 and~16 are formally
-verified in Lean~4 using only its standard axioms.
+$r$-tuples in $A$ with sum $n$. Erd\H{o}s asked whether, for every $r\ge 2$,
+there is a basis $A$ of order $r$ with $\sum_{n\le x}f_r(n)^2\ll x$. Ruzsa
+answered this for $r=2$, while for $r\ge 3$ the Erd\H{o}s--Tetali theorem
+(for distinct summands) and T\'afula's extension (for ordered sums with
+repetitions) give second moment $\asymp x(\log x)^2$, and fixed-radix digit
+graphs give $O_r(x\log x)$.
+For every fixed $r\ge 2$, we construct $A\subseteq\N$ such that every large
+integer is a sum of $r$ distinct elements of $A$, with
+$\sum_{n\le x}f_r(n)^2=O_r(x\log\log(10x))$ ($x\ge 2$) and
+$|A\cap[1,x]|=O_r(x^{1/r})$ ($x\ge 1$). We build exact $r$-colour tilings of
+$(\ZN)^r$ along a doubly-exponential prime chain by lifting each parent to a
+random affine line in a colour-disjoint Vandermonde direction, transfer to
+$\Zm$ with bounded carries, and assemble dyadic scales. We also prove matching $\Omega_{r,q_0}(\log\log N)$ lower bounds for iterated
+Vandermonde lifts starting from modulus $q_0$ (so $\Omega_r(\log\log N)$ for
+the constructed start $Q_0=2r+2$), $\Omega(kp^{r-1})$ bounds for strict digit
+graphs, and the cyclic prime-power tiling obstruction. Lean~4 verifies these
+results using only its standard axioms.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-Let $A\subseteq\N=\{1,2,\dots\}$ and $r\ge 2$. Write
+Let $A\subseteq\N=\{1,2,\dots\}$ be a set of positive integers and fix an
+integer $r\ge 2$. We call $A$ a \textbf{basis of order $r$} if every
+sufficiently large integer can be written as a sum of $r$ elements of $A$, with
+repetitions allowed. Counting ordered $r$-tuples from $A$ that sum to $n$, its
+\textbf{representation function} is
 \[
-f_r(n)=f_{r,A}(n)=\#\{(a_1,\dots,a_r)\in A^r:\ a_1+\dots+a_r=n\}
+f_r(n)=f_{r,A}(n)=\#\{(a_1,\dots,a_r)\in A^r:\ a_1+\dots+a_r=n\}.
 \]
-for the number of \emph{ordered} representations of $n$ as a sum of $r$
-elements of $A$, with repetitions allowed. We call $A$ a \emph{basis of order
-$r$} if $f_r(n)>0$ for every sufficiently large $n$. For such a basis,
-$\sum_{n\le x}f_r(n)\ge x-O_A(1)$, so Cauchy--Schwarz gives
+For any basis of order $r$, summing over $n\le x$ gives
+$\sum_{n\le x}f_r(n)\ge x-O_A(1)$, so Cauchy--Schwarz forces
 $\sum_{n\le x}f_r(n)^2\ge x-O_A(1)$. A linear second moment is therefore the
 smallest possible.
 
@@ -93,7 +92,7 @@ in mean square. Tang \cite{Tan08,Tan10} gave explicit constants for Ruzsa's
 construction, and recent work of Ding, Sun, and Zhao \cite{DSZ26} sharpens the
 pointwise upper bound for cyclic bases of order $2$.
 
-For $r\ge3$ the problem is open. The natural benchmark is the
+For $r\ge3$ the problem is open. The classical benchmark is the
 Erd\H{o}s--Tetali theorem \cite{ET90}: for every $r\ge2$ there is a basis of
 order $r$ whose representation function into \emph{distinct} summands is
 $\Theta(\log n)$. T\'afula's extension \cite{Taf19} gives the corresponding
@@ -101,19 +100,23 @@ $\Theta(\log n)$ benchmark for ordered representations with repetitions
 permitted, hence $\sum_{n\le x}f_r(n)^2\asymp x(\log x)^2$. Vu's thin Waring
 bases \cite{Vu00} have logarithmic representation functions as well. On the
 other hand, a basis that is only thin, meaning $|A\cap[1,x]|\asymp x^{1/r}$,
-can have a much larger second moment; see Remark~\ref{rem:RS}.
-
-Our result removes one logarithm.
+can have a polynomially larger second moment; see Remark~\ref{rem:RS}.
+Version~1.0 of this paper (archived under the same concept DOI) used
+fixed-radix strict digit graphs on $(\Z/p^k\Z)^r$ to reach $O_r(x\log x)$.
+Here we reduce the logarithmic loss to a doubly-logarithmic factor. Write
+$L(x)=\log\log(10x)$ using natural logarithms; note that $L(x)>0$ for all
+$x\ge 1$ since $10>e$.
 
 \begin{theorem}\label{thm:main}
 For every integer $r\ge2$ there is a set $A\subseteq\N$ with the following
 properties.
-\begin{enumerate}[(i)]
-\item Every sufficiently large integer is a sum of $r$ distinct elements of $A$.
+\begin{enumerate}[\upshape(i)]
+\item Every sufficiently large integer is a sum of $r$ distinct elements of
+  $A$.
 \item For all $x\ge2$,
-\[
-\sum_{n\le x}f_r(n)^2\le C_r\,x\log x .
-\]
+  \[
+  \sum_{n\le x} f_r(n)^2 \le C_r\,x\log\log(10x).
+  \]
 \item $|A\cap[1,x]|\le C_r\,x^{1/r}$ for all $x\ge1$.
 \end{enumerate}
 Here $C_r$ depends only on $r$.
@@ -121,476 +124,687 @@ Here $C_r$ depends only on $r$.
 
 Clearly (ii) also bounds the second moment of the number of unordered
 representations, and of the number of representations by distinct summands.
-By (iii), at most $O_r(x^{j/r})=o(x)$ integers up to $x$ are sums of $j<r$
-elements of $A$, so $A$ has exact order $r$. If one wants every $n\ge 0$, not
-just every large $n$, to be a sum of exactly $r$ elements (as in Erd\H{o}s's
-formulation), replace $A$ by $A'=A\cup\{0\}\cup([1,n_0]\cap\Z)$ for a suitable
-$n_0$. Applying Lemma~\ref{lem:union} to
-$A'\cap[0,x]=(A\cap[1,x])\cup(\{0\}\cup([1,n_0]\cap\Z))$ changes the constant
-in (ii) but not the bound $O_r(x\log x)$. Distinctness of the summands is then
-lost for small $n$.
+By (iii), for each $1\le j<r$, at most $O_r(x^{j/r})=o(x)$ integers up to $x$
+are sums of $j$ elements of $A$, so $A$ has exact order $r$. If one wants every
+$n\ge0$, not just every large $n$, to be a sum of exactly $r$ elements (as in
+Erd\H{o}s's formulation), replace $A$ by $A'=A\cup\{0\}\cup([1,N_0]\cap\Z)$
+for a suitable $N_0$. Since
+$E_r^{\Z}(A(x))\le\sum_{n\le rx}f_r(n)^2=O_r(x\log\log(10x))$, applying
+Lemma~\ref{lem:union} to $A'\cap[0,x]$ changes the constants in (ii) and (iii)
+without changing the growth rate $O_r(x\log\log(10x))$. Distinctness of the
+summands is then lost for small $n$. Lean~4 verifies the unordered/distinct
+moment bounds, the $C^j x^{j/r}$ suborder count bound together with
+$C^j x^{j/r}/x\to 0$, and the all-$n\ge 0$ variant alongside
+Theorem~\ref{thm:main}.
 
-The main step is a cyclic version, which may be of independent interest. For a
-finite set $B$ in an abelian group $G$ we write $E_j^G(B)$ for its $j$-fold
-additive energy; see Section~\ref{sec:energy}.
+The main step is a cyclic version with simultaneous control of all lower
+additive energies. For a finite set $B$ in an abelian group $G$ we write
+$E_j^G(B)$ for its $j$-fold additive energy; see Section~\ref{sec:energy}.
 
 \begin{theorem}\label{thm:cyclic}
-For every $r\ge2$ there is $C_r'$ such that for every $m\ge2$ there is
-$B\subseteq\Zm$ with $rB=\Zm$, $|B|\le C_r'm^{1/r}$,
+For every $r\ge2$ there is $C'_r>0$ such that for every $m\ge2$ there is
+$B\subseteq\Zm$ with $rB=\Zm$, $|B|\le C'_r m^{1/r}$,
 \[
-E_j^{\Zm}(B)\le C_r' m^{j/r}\quad(1\le j<r),
+E_j^{\Zm}(B)\le C'_r m^{j/r}\quad (1\le j<r),
 \qquad
-E_r^{\Zm}(B)\le C_r' m\log m .
+E_r^{\Zm}(B)\le C'_r m\log\log(10m).
 \]
 Moreover, $B$ is a union of $r$ sets $B^{(0)},\dots,B^{(r-1)}$ with
 $B^{(0)}+\dots+B^{(r-1)}=\Zm$.
 \end{theorem}
 
-Suppose that for every $m=2^a$ there were $B\subseteq\Zm$ with $rB=\Zm$ and
-$E_r^{\Zm}(B)\le Cm$. Then the argument of Section~\ref{sec:integers} would
-answer the problem affirmatively for this $r$. So Theorem~\ref{thm:cyclic}
-falls short of what is needed by exactly a factor $\log m$.
+Suppose that for every $m\ge2$ there were $B\subseteq\Zm$ with $rB=\Zm$,
+$|B|\le Cm^{1/r}$, and $E_r^{\Zm}(B)\le Cm$. Then the argument of
+Section~\ref{sec:integers} (formalized abstractly as
+\texttt{integer\_basis\_from\_cyclic\_family}) would answer Erd\H{o}s's
+problem affirmatively for this $r$. Thus Theorem~\ref{thm:cyclic} falls short
+of a linear bound by only a factor $\log\log m$.
 
 \subsection*{Idea of the proof}
-Let $p$ be the least prime greater than $r$ and $N=p^k$. We take a random
-``digit graph'' $D\subseteq(\ZN)^r$, the graph of $r-1$ functions
-$g_a:\ZN\to\ZN$ whose base-$p$ digit at place $d$ depends only on the digits of
-the input below place $d$. Its $r$ cyclic coordinate rotations
-$D_0,\dots,D_{r-1}$ tile $(\ZN)^r$ exactly: every element has exactly one
-representation $z_0+\dots+z_{r-1}$ with $z_i\in D_i$ (Lemma~\ref{lem:tiling}). The
-digits can be solved for place by place, like a triangular linear system.
-A first-moment count shows that each of the $k\asymp\log N$ digit levels
-contributes $O(N^r)$ to the expected $r$-fold energy
-(Proposition~\ref{prop:firstmoment}). We then encode $(\ZN)^r$ into $\Z$ by
-base-$N$ expansion. A bounded number of translates absorbs the carries
-(Section~\ref{sec:cyclic}). Finally a union of dyadic scales gives an integer
-basis (Section~\ref{sec:integers}).
+Fix $r\ge2$. In the fixed-radix digit-graph construction on $(\Z/p^k\Z)^r$,
+each digit level adds at least a constant multiple of $p^{r-1}$ to the
+normalized energy $E_r(A_i)/N^r$, so keeping normalized energy $O_r(\log N)$
+requires bounded $p$ and $k\asymp\log m$ steps. Here we replace strict digit graphs by a multi-scale variable-direction
+affine-line lift. Given an exact $r$-colour tiling $A_0,\dots,A_{r-1}$ of
+$(\ZQ)^r$ of sizes $Q$ and any prime $r<p\le 2Q$, we partition $\F_p$ into $r$
+disjoint parts, assign each parent $a\in A_i$ a balanced label $s_a$ from part
+$i$ and an independent uniform offset $b_a\in\F_p^r$, and lift $a$ to the
+affine line $\overline{a}+Q\,\overline{b_a+t v(s_a)}\pmod{Qp}$ ($t\in\F_p$),
+where $v(\lambda)=(1,\lambda,\dots,\lambda^{r-1})$ is the Vandermonde
+direction. Because $r$ distinct Vandermonde vectors form an invertible matrix
+over $\F_p$, the lifted sets tile $(\Z/Qp\Z)^r$ with exact multiplicity $1$
+for every choice of offsets, with no coprimality between $Q$ and $p$ required
+(Lemma~\ref{lem:lift-tiling}).
 
-The factor $\log m$ is not an artefact of the counting. For the random model,
-the expected energy really is of order $kN^r$ (Remark~\ref{rem:sharp}).
-More structurally, every exact tiling of a cyclic group $\Z/p^L\Z$ by $r$ sets,
-even with constant multiplicity, forces one tile to have energy
-$\gg_{p,r} Lp^L$ (Proposition~\ref{prop:obstruction}). This suggests that an
-affirmative answer for $r\ge3$ will require a covering that is genuinely not a
-tiling. Ruzsa's basis does this for $r=2$. Section~\ref{sec:remarks} says
-precisely what is and is not proved.
+Crucially, because $p$ can be as large as $2Q$, the label multiplicity is
+$M=O_r(Q/p)$. A first-moment calculation shows that the expected increase in
+normalized top energy $e_r=E_r/|F|^r$ is bounded by a constant $K_{r,r}$
+independent of $p$ and $Q$, while the expected normalized lower energies $e_j$
+($1\le j<r$) contract by $p^{j-r}\le 1/p$ plus a constant $K_{r,j}$
+(Proposition~\ref{prop:step-moment}). Since $e_r(F')\ge e_r(F)$
+deterministically by Cauchy--Schwarz, the nonnegative combined potential
+$Z=(e_r(F')-e_r(F))+\sum_{j<r}e_j(F')$ lets us choose offsets simultaneously so
+that every lower energy stays $O_r(1)$ while $e_r$ grows by at most $O_r(1)$
+per step (Corollary~\ref{cor:multiscale}). By Bertrand's postulate, $Q$ can
+nearly square at each step, reaching $N\asymp_r m^{1/r}$ in
+$t=O(\log\log(10m))$ steps (Lemma~\ref{lem:chain}). Carry-corrected base-$N$
+encoding transfers the tiling to $\Zm$ (Section~\ref{sec:cyclic}), and dyadic
+translates produce the integer basis (Section~\ref{sec:integers}).
 
-To our knowledge, no previous construction for $r\ge3$ improves on the
-$O_r(x(\log x)^2)$ second-moment bound of Erd\H{o}s and Tetali; see
-Section~\ref{sec:remarks} for a comparison with related constructions. The
-improvement saves one logarithm and leaves Erd\H{o}s's problem open for
-$r\ge3$. Lean~4 formally verifies Theorems~\ref{thm:main} and~\ref{thm:cyclic},
-every numbered lemma, proposition, and corollary (Lemma~\ref{lem:reduce} in the
-form used in Proposition~\ref{prop:cyclic}), and the core inequalities of
-Remarks~\ref{rem:sharp} and~\ref{rem:RS}, using only its standard axioms
-(Section~\ref{sec:lean}).
+The factor $\log\log N$ is sharp for the group-$G_N$ energy of iterated
+Vandermonde lifts. In Section~\ref{sec:remarks} we prove via discrete Fourier
+analysis on $(\ZN)^r$ that every iterated Vandermonde lift---for any choice of
+labels and offsets---satisfies $E_r(F)/N^r\ge c_{r,Q_0}\log\log(10N)$
+(Theorem~\ref{thm:tree-sharp}), because each intermediate projection shell
+contributes a positive constant to normalized energy while the $Q$ internal
+fibre lines at step $Q\to Qp$ force $E_r/N^r\ge(p/Q)^{r-1}$. We also prove the
+strict digit-graph lower bound $\Omega(kp^{r-1})$
+(Proposition~\ref{prop:strict-graph}) and retain the cyclic prime-power tiling
+obstruction $\Omega_{p,r}(m\log m)$ (Proposition~\ref{prop:obstruction}).
+Lean~4 formally verifies Theorems~\ref{thm:main} and~\ref{thm:cyclic}, every
+numbered lemma, proposition, and corollary in
+Sections~\ref{sec:energy}--\ref{sec:remarks}, and the stated inequalities of
+Remark~\ref{rem:RS}, using only its standard axioms (Section~\ref{sec:lean});
+Remark~\ref{rem:scope} and the informal commentary in
+Section~\ref{sec:remarks} are not formalized statements.
 
 \section{Notation and energy inequalities}\label{sec:energy}
 
 Let $G$ be an abelian group and $D\subseteq G$ a finite set. For $j\ge1$ and
 $t\in G$, let
 \[
-R_{j,D}(t)=\#\{(d_1,\dots,d_j)\in D^j:\ d_1+\dots+d_j=t\},\qquad
-E_j^G(D)=\sum_{t\in G}R_{j,D}(t)^2 .
+R_{j,D}(t)=\#\{(d_1,\dots,d_j)\in D^j:\ d_1+\dots+d_j=t\},
+\qquad
+E_j^G(D)=\sum_{t\in G} R_{j,D}(t)^2.
 \]
-Thus $E_j^G(D)$ counts pairs of ordered $j$-tuples from $D$ with equal sums, and
-$E_1^G(D)=|D|$. We drop the superscript when the group is clear. Energy is
+Thus $E_j^G(D)$ counts pairs of ordered $j$-tuples from $D$ with equal sums,
+and $E_1^G(D)=|D|$. We drop the superscript when the group is clear. Energy is
 monotone under inclusion and invariant under translations and group
 automorphisms. For $A\subseteq\N$ and $x\ge1$, write $A(x)=A\cap[1,x]$. Since
 all elements are positive, $f_{r,A}(n)=R_{r,A(x)}(n)$ for $n\le x$, so
 \begin{equation}\label{eq:moment-energy}
-\sum_{n\le x}f_{r}(n)^2\le E_r^{\Z}(A(x)).
+\sum_{n\le x} f_r(n)^2 \le E_r^{\Z}(A(x)).
 \end{equation}
 
 \begin{lemma}[Shift bound]\label{lem:shift}
 For every $u\in G$, the number of pairs of $j$-tuples from $D$ whose sums
 differ by $u$ is
 \[
-\sum_{t\in G}R_{j,D}(t)R_{j,D}(t-u)\le E_j^G(D).
+\sum_{t\in G} R_{j,D}(t)\,R_{j,D}(t-u) \le E_j^G(D).
 \]
 \end{lemma}
 
 \begin{proof}
-This is the Cauchy--Schwarz inequality together with the translation invariance of
-$\sum_t R_{j,D}(t-u)^2$.
+This is the Cauchy--Schwarz inequality together with the translation invariance
+of $\sum_t R_{j,D}(t-u)^2$.
 \end{proof}
 
 \begin{lemma}[Union inequality]\label{lem:union}
 Let $G=\Z$ or $G=\Zm$, let $D_1,\dots,D_h\subseteq G$ be finite, and let
 $j\ge1$. Then
 \begin{equation}\label{eq:union}
-E_j\Bigl(\bigcup_{i=1}^hD_i\Bigr)^{1/(2j)}\le\sum_{i=1}^hE_j(D_i)^{1/(2j)} .
+E_j\!\left(\bigcup_{i=1}^h D_i\right)^{\!1/(2j)}
+\le \sum_{i=1}^h E_j(D_i)^{1/(2j)}.
 \end{equation}
-In particular, $E_j(\bigcup_{i\le h}D_i)\le h^{2j}\max_iE_j(D_i)$.
+In particular, $E_j(\bigcup_{i\le h} D_i)\le h^{2j}\max_i E_j(D_i)$.
 \end{lemma}
 
 \begin{proof}
-Let $\mu$ be Lebesgue measure on $[0,1)$ if $G=\Z$, and the uniform probability
-measure on $\{0,1/m,\dots,(m-1)/m\}$ if $G=\Zm$. Put
-$P_D(\theta)=\sum_{a\in D}e^{2\pi i a\theta}$. Then
-$|P_D|^{2j}=\sum_{t,t'}R_{j,D}(t)R_{j,D}(t')e^{2\pi i(t-t')\theta}$, and
-orthogonality gives $E_j(D)=\|P_D\|_{L^{2j}(\mu)}^{2j}$. Assign each element of the
-union to the first $D_i$ containing it. This gives disjoint $D_i'\subseteq D_i$ with
-$P_{\cup D_i}=\sum_iP_{D_i'}$. Minkowski's inequality in $L^{2j}(\mu)$ and
-monotonicity of energy give \eqref{eq:union}.
+Let $\mu$ be Lebesgue measure on $[0,1)$ if $G=\Z$, and the uniform
+probability measure on $\{0,1/m,\dots,(m-1)/m\}$ if $G=\Zm$. Put
+$P_D(\theta)=\sum_{a\in D} e^{2\pi i a\theta}$. Then
+$|P_D|^{2j}=\sum_{t,t'} R_{j,D}(t)R_{j,D}(t')e^{2\pi i(t-t')\theta}$, and
+orthogonality gives $E_j(D)=\|P_D\|_{L^{2j}(\mu)}^{2j}$. Assigning each
+element of the union to the first $D_i$ containing it produces disjoint
+$D'_i\subseteq D_i$ with $P_{\bigcup D_i}=\sum_i P_{D'_i}$. Minkowski's
+inequality in $L^{2j}(\mu)$ and monotonicity of energy give \eqref{eq:union}.
 \end{proof}
 
-\section{The digit-graph tiling of \texorpdfstring{$(\Z/p^k\Z)^r$}{(Z/p\textasciicircum{}kZ)\textasciicircum{}r}}\label{sec:tiling}
+\section{Variable-direction Vandermonde lifts}\label{sec:lift}
 
-Fix $r\ge2$ and let $p$ be the least prime with $p>r$. Let $k\ge1$, $N=p^k$ and $G=(\ZN)^r$. Coordinates are
-indexed by $\Z/r\Z$. We identify $\ZN$ with $\{0,1,\dots,N-1\}$ and write
-$\operatorname{dig}_d(y)\in\{0,\dots,p-1\}$ for the base-$p$ digit of $y$ at
-place $d$.
+Fix $r\ge 2$. For $Q\ge 1$, write $G_Q=(\ZQ)^r$. For a finite set
+$F\subseteq G_Q$ of size $Q$ and $j\ge 1$, define its normalized $j$-fold
+energy by
+\[
+e_j(F)=\frac{E_j^{G_Q}(F)}{Q^j}.
+\]
+We say that an $r$-tuple of sets $A=(A_0,\dots,A_{r-1})$ in $G_Q$ is an
+\emph{exact $r$-colour tiling} of $G_Q$ if $|A_i|=Q$ for every $0\le i<r$ and
+the addition map $A_0\times\dots\times A_{r-1}\to G_Q$ is a bijection.
 
-\begin{definition}[Digit graphs]\label{def:digit}
-Let $U=(U_{a,d,v})$ be an array of digits in $\{0,\dots,p-1\}$, indexed by
-$1\le a\le r-1$, $1\le d\le k-1$ and $0\le v<p^d$. Define
+\begin{definition}[One-step Vandermonde lift]\label{def:lift}
+Let $Q\ge 1$, let $p\ge 2$ be prime, and let $F\subseteq G_Q$. For $\lambda\in\F_p$,
+define the Vandermonde direction vector
 \[
-g_a(t)=\sum_{d=1}^{k-1}p^d\,U_{a,d,\,t\bmod p^d}\qquad(0\le t<N),
+v(\lambda)=(1,\lambda,\lambda^2,\dots,\lambda^{r-1})\in\F_p^r.
 \]
+Given a label map $s:G_Q\to\F_p$ and an offset map $b:G_Q\to\F_p^r$, define
+the lifted set $F'\subseteq G_{Qp}$ by
 \[
-D=D(U)=\{(t,g_1(t),\dots,g_{r-1}(t)):\ 0\le t<N\}\subseteq G,
+F'=\bigl\{\overline{a}+Q\,\overline{b(a)+t\,v(s(a))}\bmod Qp:\ a\in F,\ t\in\F_p\bigr\},
 \]
-and for $i\in\Z/r\Z$ let $D_i$ be the image of $D$ under the coordinate rotation
-$(y_c)_c\mapsto(y_{c-i})_c$. So $D_i$ has the free parameter $t$ in coordinate
-$i$ and $g_a(t)$ in coordinate $i+a$.
+where bars denote coordinatewise least nonnegative representatives in
+$\{0,\dots,Q-1\}$ and $\{0,\dots,p-1\}$, respectively.
 \end{definition}
 
-The key property is that $\operatorname{dig}_d(g_a(t))$ depends only on
-$t\bmod p^d$, i.e.\ on the digits of $t$ at places $<d$, and
-$\operatorname{dig}_0(g_a(t))=0$.
+For any modulus $Q\ge 1$ and $0\le i<r$, let $A_i^{(0)}\subseteq G_Q$ be the
+$i$-th coordinate axis, consisting of all vectors supported in coordinate $i$.
 
-\begin{lemma}[Exact tiling]\label{lem:tiling}
-For every digit array $U$, the addition map
-$D_0\times D_1\times\dots\times D_{r-1}\to G$ is a bijection.
+\begin{lemma}[Base axes]\label{lem:axes}
+For every $Q\ge 1$, the coordinate axes $A_0^{(0)},\dots,A_{r-1}^{(0)}$ form an
+exact $r$-colour tiling of $G_Q$, and for every $j\ge 1$ and every $i$,
+$E_j^{G_Q}(A_i^{(0)})=Q^{2j-1}$, hence $e_j(A_i^{(0)})=Q^{j-1}$.
 \end{lemma}
 
 \begin{proof}
-We show that every $z\in G$ has exactly one preimage. Write the $i$-th summand as $w^{(i)}\in D_i$,
-with free parameter $t_i$. In coordinate $c$ the integer sum is
-\[
-S_c=t_c+\sum_{i\ne c}g_{c-i}(t_i),
-\]
-where $c-i$ is reduced modulo $r$ to $\{1,\dots,r-1\}$, and we need
-$S_c\equiv z_c\pmod N$ for all $c$. Since
-$\operatorname{dig}_{d'}(g_a(t))$ depends only on $t\bmod p^{d'}$, the residue
-$S_c\bmod p^d$ depends only on $t_0\bmod p^d,\dots,t_{r-1}\bmod p^d$. We show
-by induction on $d=0,1,\dots,k$ that there is exactly one tuple of residues
-$(t_i\bmod p^d)_i$ with $S_c\equiv z_c\pmod{p^d}$ for all $c$. The case
-$d=0$ is trivial. Let $d\le k-1$, and fix the unique residues $t_i\bmod p^d$ given by the
-induction hypothesis. Any solution modulo $p^{d+1}$ reduces to them. Each
-$g_{c-i}(t_i)\bmod p^{d+1}$ is then already determined. So the condition $S_c\equiv z_c\pmod{p^{d+1}}$ reads
-\[
-t_c\equiv z_c-\sum_{i\ne c}g_{c-i}(t_i)\pmod{p^{d+1}},
-\]
-where the right-hand side is known. By the induction hypothesis this congruence
-holds modulo $p^d$. So it determines exactly one value of
-$\operatorname{dig}_d(t_c)$, independently for each $c$. At $d=k$ we obtain
-exactly one solution.
+Every $y\in G_Q$ splits uniquely as $\sum_{i=0}^{r-1} y_i e_i$. In an ordered
+$j$-tuple pair on one axis with equal sum, the first $2j-1$ coordinates are
+free and fix the last coordinate uniquely.
 \end{proof}
 
-\section{The first-moment energy bound}\label{sec:firstmoment}
+\begin{lemma}[Exact tiling of the Vandermonde lift]\label{lem:lift-tiling}
+Let $Q\ge 1$, let $p>r$ be prime, and let $A_0,\dots,A_{r-1}$ be an exact
+$r$-colour tiling of $G_Q$. Suppose the labels $s_i:G_Q\to\F_p$ take values in
+pairwise disjoint subsets $I_0,\dots,I_{r-1}\subseteq\F_p$. Then for every
+choice of offsets $b_0,\dots,b_{r-1}:G_Q\to\F_p^r$, the lifted sets
+$A'_0,\dots,A'_{r-1}\subseteq G_{Qp}$ satisfy $|A'_i|=Qp$ and form an exact
+$r$-colour tiling of $G_{Qp}$.
+\end{lemma}
 
-Now let the $U_{a,d,v}$ be independent and uniform on $\{0,\dots,p-1\}$.
+\begin{proof}
+Changing a high representative modulo $p$ adds a multiple of $Qp$, so each
+element $x=\overline{a}+Q\,\overline{b_i(a)+t\,v(s_i(a))}\bmod Qp$ recovers $a$
+by reduction modulo $Q$. Subtracting $\overline{a}$ and dividing by $Q$ yields
+$b_i(a)+t\,v(s_i(a))\in\F_p^r$, whose zeroth coordinate is $b_i(a)_0+t$ since
+$v(s)_0=1$. Hence $(a,t)\mapsto x$ is injective and $|A'_i|=Qp$.
 
-\begin{proposition}\label{prop:firstmoment}
-For $1\le j\le r$,
+Now let $y\in G_{Qp}$. Reducing modulo $Q$ yields a unique parent tuple
+$(a_0,\dots,a_{r-1})\in A_0\times\dots\times A_{r-1}$ with
+$\sum_i a_i\equiv y\pmod Q$. Subtracting $\sum_i\overline{a_i}$ from
+$\overline{y}$ and dividing by $Q$ gives a vector $w\in\F_p^r$. A choice of
+parameters $(t_0,\dots,t_{r-1})\in\F_p^r$ lifts to sum $y$ in $G_{Qp}$ if and
+only if
 \[
-\E\,E_j^G(D)\le j!\,N^j+j!\,p^{r-1}N^{2j-r}\sum_{s=0}^{k-1}p^{(r-j)s}\le H_j,
+\sum_{i=0}^{r-1} t_i\,v(s_i(a_i)) = w - \sum_{i=0}^{r-1} b_i(a_i)
+\quad\text{in }\F_p^r.
 \]
-where
+Because $I_0,\dots,I_{r-1}$ are pairwise disjoint, the labels
+$s_0(a_0),\dots,s_{r-1}(a_{r-1})$ are pairwise distinct in the field $\F_p$. By
+the Vandermonde determinant identity,
+$\det(v(s_0(a_0)),\dots,v(s_{r-1}(a_{r-1})))=\prod_{0\le i<\ell<r}(s_\ell(a_\ell)-s_i(a_i))\ne 0$,
+so $(t_0,\dots,t_{r-1})$ is uniquely determined. No coprimality between $Q$ and
+$p$ is used.
+\end{proof}
+
+When $r<p\le 2Q$, we partition $\F_p$ into $r$ disjoint subsets
+$I_0,\dots,I_{r-1}$ of size at least $\lfloor p/r\rfloor\ge 1$ and assign the
+$Q$ parents of $A_i$ to labels in $I_i$ so that each label occurs at most
+\begin{equation}\label{eq:M-bound}
+M = \left\lceil \frac{Q}{\lfloor p/r\rfloor}\right\rceil
+\le \frac{2rQ}{p}+1 \le \frac{(2r+2)Q}{p}
+\end{equation}
+times, using $\lfloor u\rfloor\ge u/2$ for $u\ge 1$ and $p\le 2Q$.
+
+\begin{proposition}[One-step energy recurrence and monotonicity]\label{prop:step-moment}
+Let $r\ge 2$, $Q\ge 1$, and let $p$ be a prime with $r<p\le 2Q$. Fix a colour
+$F\subseteq G_Q$ of size $Q$ and a label map $s:G_Q\to\F_p$ in which every
+label appears at most $M\le(2r+2)Q/p$ times on $F$. Let $b:F\to\F_p^r$ be
+chosen uniformly at random (independent uniform offsets per parent).
+\begin{enumerate}[\upshape(i)]
+\item For every realization of $b$, $e_r(F'(b))\ge e_r(F)$.
+\item For every $1\le j\le r$,
 \[
-H_j=j!\Bigl(1+\frac{p^{r-1}}{p^{r-j}-1}\Bigr)N^j\quad(j<r),
-\qquad
-H_r=r!\,(1+kp^{r-1})N^r .
+\E_b\bigl[e_j(F'(b))\bigr] \le p^{j-r}e_j(F) + K_{r,j},
 \]
+where $K_{r,j}=j^{2j}(2r+2)^j$ depends only on $r$ and $j$.
+\end{enumerate}
 \end{proposition}
 
 \begin{proof}
-$E_j^G(D)$ counts pairs $(\mathbf t,\mathbf u)\in(\ZN)^j\times(\ZN)^j$ with
-$\sum_b(t_b,g_1(t_b),\dots)=\sum_b(u_b,g_1(u_b),\dots)$ in $G$. The first
-coordinate forces $\sum_bt_b\equiv\sum_bu_b\pmod N$. For such a pair let
-$s=s(\mathbf t,\mathbf u)\in\{0,\dots,k\}$ be the largest $s$ such that the
-multisets $\{t_b\bmod p^s\}$ and $\{u_b\bmod p^s\}$ coincide. Equality modulo
-$p^s$ implies equality modulo $p^{s'}$ for all $s'\le s$, and $s\ge0$ always holds.
+(i) \emph{Deterministic monotonicity.} Fix $b$. Above each parent sum
+$y\in G_Q$ there are $p^r$ residue classes $z\in G_{Qp}$ reducing to $y$, and
+their representation counts $R_{r,F'}(z)$ sum to $p^r R_{r,F}(y)$ because every
+parent $r$-tuple summing to $y$ has $p^r$ choices of parameters
+$(t_1,\dots,t_r)\in\F_p^r$. Cauchy--Schwarz gives
+$\sum_{z\equiv y}R_{r,F'}(z)^2\ge p^r R_{r,F}(y)^2$. Summing over $y$ and
+dividing by $(Qp)^r$ gives $e_r(F')\ge e_r(F)$.
 
-\emph{Counting pairs.} The number of pairs with
-$\sum t_b\equiv\sum u_b\pmod N$ whose multisets agree modulo $p^s$ is at most
-\begin{equation}\label{eq:count}
-j!\,N^j\,(N/p^s)^{j-1}.
-\end{equation}
-Indeed, choose $\mathbf t$ ($N^j$ ways) and a permutation $\pi$ with
-$u_b\equiv t_{\pi(b)}\pmod{p^s}$ ($j!$ ways). Then choose $u_1,\dots,u_{j-1}$
-in their residue classes ($N/p^s$ ways each). The congruence
-$\sum u_b\equiv\sum t_b\pmod N$ leaves at most one choice of $u_j$.
-
-\emph{Agreement probability.} If $s=k$, the multisets agree in $\ZN$ and the
-two vector sums are equal. Suppose $s<k$ and fix $a\in\{1,\dots,r-1\}$. For
-$1\le d\le k-1$ and $0\le v<p^d$ let
+(ii) \emph{First-moment calculation.} Fix $1\le j\le r$ and condition on an
+ordered pair of parent $j$-tuples $(\mathbf{a},\mathbf{a}')\in F^j\times F^j$.
+If $\sum_u a_u\ne\sum_u a'_u$ in $G_Q$, then no lift has equal sums in
+$G_{Qp}$. Suppose $\sum_u a_u=\sum_u a'_u$ in $G_Q$, and let $c\in\F_p^r$ be
+the fixed carry vector $(\sum_u\overline{a_u}-\sum_u\overline{a'_u})/Q\bmod p$.
+For fixed parameters $(\mathbf{t},\mathbf{t}')\in\F_p^j\times\F_p^j$, the
+lifted $j$-tuples have equal sums in $G_{Qp}$ if and only if
 \[
-c_{d,v}=\#\{b:\ t_b\equiv v\ (p^d)\}-\#\{b:\ u_b\equiv v\ (p^d)\}\in[-j,j].
+\sum_{u=1}^j\bigl(b(a_u)-b(a'_u)\bigr)
++ \sum_{u=1}^j\bigl(t_u v(s(a_u))-t'_u v(s(a'_u))\bigr) + c = 0
+\quad\text{in }\F_p^r.
 \]
-Then, as integers,
-\[
-\sum_bg_a(t_b)-\sum_bg_a(u_b)=\sum_{d=1}^{k-1}p^dX_d,\qquad
-X_d=\sum_{v}c_{d,v}U_{a,d,v}.
-\]
-For $d\le s$ all $c_{d,v}$ vanish, so $X_d=0$. For each $d$ with
-$s<d\le k-1$, some $c_{d,v}\ne0$, since otherwise the multisets would agree
-modulo $p^d$ and hence modulo $p^{s+1}$. Since
-$0<|c_{d,v}|\le j\le r<p$, this coefficient is invertible modulo $p$. Now
-$\sum_{d=1}^{k-1}p^dX_d\equiv0\pmod{p^k}$ holds if and only if, for every
-$d=1,\dots,k-1$, the partial sum $\sum_{d'\le d}p^{d'}X_{d'}$ vanishes modulo
-$p^{d+1}$. For $d\le s$ this holds identically; in particular, if $s=k-1$
-(including the case $k=1$, $s=0$), coordinate $a$ agrees with probability
-$1=p^{-(k-1-s)}$. For $s<d\le k-1$, condition on all variables at places $<d$,
-and suppose the partial sum up to $d-1$ equals $p^d\beta$ with $\beta\in\Z$.
-Then the condition at place $d$ reads $\beta+X_d\equiv0\pmod p$. Conditional on
-everything except one variable $U_{a,d,v}$ with $c_{d,v}\ne0$, this has
-exactly one solution among $p$ values. Hence coordinate $a$ agrees with
-probability exactly $p^{-(k-1-s)}$. Different $a$ use disjoint sets of
-variables, so all $r-1$ coordinates agree with probability
-$p^{-(r-1)(k-1-s)}$.
 
-\emph{Summing.} Combining with \eqref{eq:count},
-\begin{align*}
-\E\,E_j^G(D)
-&\le j!N^j+\sum_{s=0}^{k-1}j!N^j\Bigl(\frac N{p^s}\Bigr)^{j-1}p^{-(r-1)(k-1-s)} \\
-&=j!N^j+j!\,p^{r-1}N^{2j-r}\sum_{s=0}^{k-1}p^{(r-j)s},
-\end{align*}
-using $p^{-(r-1)k}=N^{-(r-1)}$. For $j<r$ the geometric sum is at most
-$N^{r-j}/(p^{r-j}-1)$. For $j=r$ it equals $k$.
+\emph{Case 1: unequal multisets.} If $\mathbf{a}$ and $\mathbf{a}'$ do not have
+the same multiset of parents, some parent $a^*\in F$ has net multiplicity
+$\mu\in\Z$ with $1\le|\mu|\le j\le r<p$. Because $p$ is prime, $\mu$ is
+invertible in $\F_p$. Conditioning on $(\mathbf{t},\mathbf{t}')$ and all
+offsets $b(a)$ for $a\ne a^*$, the equation fixes $b(a^*)\in\F_p^r$ uniquely.
+Thus each of the $p^{2j}$ parameter pairs lifts with probability $p^{-r}$,
+contributing $p^{2j-r}$ in expectation. Across all unequal-multiset equal-sum
+parent pairs, this contributes at most $p^{2j-r}E_j^{G_Q}(F)$, which after
+dividing by $(Qp)^j$ is at most $p^{j-r}e_j(F)$.
+
+\emph{Case 2: equal multisets.} If $\mathbf{a}$ and $\mathbf{a}'$ have the same
+multiset of parents, both the carry $c$ and all offsets $b(a)$ cancel
+identically. Let $d\in\{1,\dots,j\}$ be the number of distinct labels appearing
+among $s(a_1),\dots,s(a_j)$, say $\lambda_1,\dots,\lambda_d\in\F_p$. The
+condition reduces to
+$\sum_{\ell=1}^d(\sum_{s(a_u)=\lambda_\ell}t_u-\sum_{s(a'_u)=\lambda_\ell}t'_u)v(\lambda_\ell)=0$
+in $\F_p^r$. Since $d\le j\le r$, the first $d$ rows of the Vandermonde columns
+$v(\lambda_1),\dots,v(\lambda_d)$ have nonzero determinant, so the vectors are
+linearly independent over $\F_p$. Thus all $d$ bracketed scalar differences
+vanish, leaving $2j-d$ free coordinates in $\F_p$ and hence exactly $p^{2j-d}$
+lifting parameter pairs for every $b$.
+
+Let $D_{j,d}$ be the number of equal-multiset parent pairs
+$(\mathbf{a},\mathbf{a}')\in F^j\times F^j$ with $d$ distinct labels.
+Partitioning the $j$ positions of $\mathbf{a}$ by label takes at most $j^j$
+ways; choosing one representative parent per block takes at most $Q^d$ ways;
+filling the remaining $j-d$ positions within their label classes takes at most
+$M^{j-d}$ ways; and permuting $\mathbf{a}$ to form $\mathbf{a}'$ takes at most
+$j!$ ways. Thus $D_{j,d}\le j!\,j^j Q^d M^{j-d}$. Using \eqref{eq:M-bound} and
+$j!\,j\le j^j$ (valid for all $j\ge 1$),
+\[
+\sum_{d=1}^j \frac{p^{2j-d}D_{j,d}}{(Qp)^j}
+= \sum_{d=1}^j p^{j-d}\frac{D_{j,d}}{Q^j}
+\le j!\,j^j\cdot j(2r+2)^{j-1}
+\le j^{2j}(2r+2)^j = K_{r,j}.
+\]
+Combining Cases~1 and~2 proves (ii).
 \end{proof}
 
-\begin{corollary}\label{cor:goodD}
-There is a digit array $U$ with $E_j^G(D(U))\le 2rH_j$ for every
-$1\le j\le r$. For such $U$ and every $i$, $E_j^G(D_i)=E_j^G(D)$.
+\begin{corollary}[Simultaneous choice and multi-scale induction]\label{cor:multiscale}
+For every integer $r\ge 2$, there exist constants $C_{\mathrm{low}},C_{\mathrm{top}}>0$
+depending only on $r$ with the following property. Let $p_1,\dots,p_t$ be any
+list of primes such that, setting $Q_0=2r+2$ and
+$Q_k=Q_0\prod_{\ell=1}^k p_\ell$, each prime satisfies $r<p_{k+1}\le 2Q_k$
+($0\le k<t$). Put $N=Q_t$. Then there is an exact $r$-colour tiling
+$A=(A_0,\dots,A_{r-1})$ of $G_N$ obtained by $t$ iterated Vandermonde lifts
+from the coordinate axes at $Q_0$ such that, for every colour $0\le i<r$,
+\[
+E_j^{G_N}(A_i)\le C_{\mathrm{low}} N^j \quad (1\le j<r),
+\qquad
+E_r^{G_N}(A_i)\le C_{\mathrm{top}}(1+t) N^r.
+\]
 \end{corollary}
 
 \begin{proof}
-By Markov's inequality each of the $r$ events $E_j^G(D)>2rH_j$ has
-probability at most $1/(2r)$, so with probability at least $1/2$ none occurs.
-Rotations are automorphisms of $G$.
+Set $S(F)=\sum_{j=1}^{r-1} e_j(F)$ and $K=\sum_{j=1}^r K_{r,j}$. At any step
+$Q\to Qp$ with $r<p\le 2Q$ (hence $p\ge 3$) and balanced colour-disjoint
+labels, fix a colour $F=A_i$ and consider the random variable
+\[
+Z(b)=\bigl(e_r(F'(b))-e_r(F)\bigr)+S(F'(b)).
+\]
+By Proposition~\ref{prop:step-moment}(i), $Z(b)\ge 0$ for every $b$. By
+Proposition~\ref{prop:step-moment}(ii) and $p^{j-r}\le 1/p$ for $1\le j<r$,
+\[
+\E_b[Z(b)] \le K + \frac{S(F)}{p} \le K + \frac{1}{3}S(F).
+\]
+Pick an offset map $b$ with $Z(b)\le\E_b[Z(b)]$. Then simultaneously
+\[
+S(F')\le K+\frac{1}{3}S(F)
+\qquad\text{and}\qquad
+e_r(F')\le e_r(F)+K+\frac{1}{3}S(F).
+\]
+In particular, if $S(F)\le S_{\max}:=\max(S(A_0^{(0)}),2K)$, then
+$S(F')\le K+\frac{1}{3}S_{\max}\le S_{\max}$, and
+$e_r(F')\le e_r(F)+K+\frac{1}{3}S_{\max}$. Because every choice of offsets
+preserves exact $r$-colour tiling by Lemma~\ref{lem:lift-tiling}, induction over
+$k=0,\dots,t$ starting from Lemma~\ref{lem:axes} gives $e_j(A_i)\le S_{\max}$
+for all $1\le j<r$ and $e_r(A_i)\le e_r(A_0^{(0)})+(K+\frac{1}{3}S_{\max})t$.
+Setting $C_{\mathrm{low}}=S_{\max}$ and
+$C_{\mathrm{top}}=\max(e_r(A_0^{(0)}),K+\frac{1}{3}S_{\max})$ finishes the
+proof.
 \end{proof}
 
-For each $k$, fix an array $U$ as in Corollary~\ref{cor:goodD} and set $D=D(U)$.
-
-\section{Transfer to \texorpdfstring{$\Z/m\Z$}{Z/mZ} with carry translates}\label{sec:cyclic}
-
-Encode $G$ in the integers by
+\begin{lemma}[Doubly-exponential prime chain]\label{lem:chain}
+For every integer $r\ge 2$, there is $C_{\mathrm{chain}}>0$ such that for every
+integer $m\ge 2$ there exists a list of primes $p_1,\dots,p_t$ satisfying the
+step hypothesis $r<p_{k+1}\le 2Q_k$ ($0\le k<t$, where $Q_0=2r+2$ and
+$Q_k=Q_0\prod_{\ell=1}^k p_\ell$) whose final product $N=Q_t$ obeys
 \[
-\phi(z)=\sum_{c=0}^{r-1}z_cN^c\in[0,N^r-1],
-\]
-using the representatives $z_c\in\{0,\dots,N-1\}$. The map $\phi$ is a bijection
-$G\to[0,N^r-1]\cap\Z$.
-
-\begin{lemma}[Encoding]\label{lem:encode}
-For every $F\subseteq G$ and $1\le j\le r$,
-\[
-E_j^{\Z}(\phi(F))\le(2j-1)^{r-1}E_j^G(F).
+m\le N^r\le (2r+2)^r m,
+\qquad
+N\le (2r+2)m^{1/r},
+\qquad
+1+t\le C_{\mathrm{chain}}\log\log(10m).
 \]
 \end{lemma}
 
 \begin{proof}
-Consider two $j$-tuples $\mathbf x,\mathbf y\in F^j$ with
-$\sum_b\phi(x^{(b)})=\sum_b\phi(y^{(b)})$. Let
-$\Delta_c=\sum_bx^{(b)}_c-\sum_by^{(b)}_c$ be the difference of the integer
-coordinate sums. Then $|\Delta_c|\le j(N-1)$ and $\sum_c\Delta_cN^c=0$. Set
-$h_{-1}=0$. By induction on $c$, we define integers $h_c$ ($0\le c\le r-2$)
-with $\Delta_c+h_{c-1}=Nh_c$ and
-$\sum_{c'\ge c+1}\Delta_{c'}N^{c'-c-1}+h_c=0$. Indeed, reducing the identity
-$\sum_{c'\ge c}\Delta_{c'}N^{c'-c}+h_{c-1}=0$ modulo $N$ shows that
-$N\mid\Delta_c+h_{c-1}$, and dividing by $N$ gives the next identity. At the
-end, $\Delta_{r-1}+h_{r-2}=0$. If $|h_{c-1}|\le j-1$, then
-$N|h_c|\le j(N-1)+j-1=jN-1$, so $|h_c|\le j-1$. In $G$ we therefore have
+Put $X=m^{1/r}$. If $Q_0\ge X$, take the empty list ($t=0$, $N=Q_0$); then
+$m=X^r\le Q_0^r$ and $N=Q_0\le(2r+2)X$ since $X\ge 1$, while
+$1\le C_{\mathrm{chain}}\log\log(10m)$ for
+$C_{\mathrm{chain}}\ge 1/\log\log 10$.
+
+Otherwise $Q_0<X$. Starting from $Q_0=2r+2$, repeatedly choose a prime $p$ in
+$(\lfloor Q/2\rfloor,2\lfloor Q/2\rfloor]$ by Bertrand's postulate while
+$Q^2<X$. Since $Q\ge 2r+2$, we have $\lfloor Q/2\rfloor\ge r+1>r$, so
+$r<p\le Q\le 2Q$ and $Qp\le Q^2<X$. Moreover $Qp/2>(Q/2)^2$, so
+$\log(Qp/2)\ge 2\log(Q/2)$. Since $\log(Q_0/2)=\log(r+1)\ge\log 3>1$, after $s$
+such nonfinal steps we have
 \[
-\sum_bx^{(b)}-\sum_by^{(b)}=(0,-h_0,-h_1,\dots,-h_{r-2})\bmod N,
+2^s \le \log(Q_s/2) < \log(X/2) < \log(10m),
 \]
-which takes at most $(2j-1)^{r-1}$ values. For each value $w$, the number of
-pairs $(\mathbf x,\mathbf y)$ with this difference is at most $E_j^G(F)$ by
-Lemma~\ref{lem:shift}. Since $\phi$ is injective, pairs in $\phi(F)$ correspond to
-pairs in $F$.
+giving $s\le(\log\log(10m))/\log 2$.
+
+When this loop stops, we have $Q_s<X\le Q_s^2$. Set $y=X/Q_s\in(1,Q_s]$ and
+$n=\max(r,\lfloor y\rfloor)\in[r,Q_s]$. By Bertrand's postulate there is a
+prime $p_{s+1}$ with $n<p_{s+1}\le 2n$. Then $p_{s+1}>r$, $p_{s+1}\le 2Q_s$,
+and $p_{s+1}\ge\lfloor y\rfloor+1>y$, so $N=Q_s p_{s+1}>X$. Also $n\le ry$
+(since $y>1$ and $r\ge 2$), so $p_{s+1}\le 2ry<(2r+2)y$ and $N\le(2r+2)X$,
+whence $m\le N^r\le(2r+2)^r m$. Finally
+$1+t=s+2\le(2/\log\log 10+1/\log 2)\log\log(10m)$.
+\end{proof}
+
+\section{Transfer to $\Zm$ with carry translates}\label{sec:cyclic}
+
+Encode $G_N=(\ZN)^r$ in the integers by
+\[
+\phi(z)=\sum_{c=0}^{r-1} z_c N^c \in [0,N^r-1],
+\]
+using the representatives $z_c\in\{0,\dots,N-1\}$. The map $\phi$ is a
+bijection $G_N\to[0,N^r-1]\cap\Z$.
+
+\begin{lemma}[Encoding]\label{lem:encode}
+For every $F\subseteq G_N$ and $j\ge 1$,
+\[
+E_j^{\Z}(\phi(F)) \le (2j-1)^{r-1} E_j^{G_N}(F).
+\]
+\end{lemma}
+
+\begin{proof}
+Consider two $j$-tuples $\mathbf{x},\mathbf{y}\in F^j$ with
+$\sum_u\phi(x^{(u)})=\sum_u\phi(y^{(u)})$. Let
+$\Delta_c=\sum_u x_c^{(u)}-\sum_u y_c^{(u)}$ be the difference of the integer
+coordinate sums. Then $|\Delta_c|\le j(N-1)$ and $\sum_c\Delta_c N^c=0$. Set
+$h_{-1}=0$. By induction on $c$, define integers $h_c$ ($0\le c\le r-2$) with
+$\Delta_c+h_{c-1}=Nh_c$ and
+$\sum_{c'\ge c+1}\Delta_{c'}N^{c'-c-1}+h_c=0$, ending with
+$\Delta_{r-1}+h_{r-2}=0$. If $|h_{c-1}|\le j-1$, then
+$N|h_c|\le j(N-1)+j-1=jN-1$, so $|h_c|\le j-1$. Thus
+$\sum_u x^{(u)}-\sum_u y^{(u)}=(0,-h_0,\dots,-h_{r-2})\bmod N$ takes at most
+$(2j-1)^{r-1}$ values. Applying Lemma~\ref{lem:shift} to each value and using
+injectivity of $\phi$ proves the claim.
 \end{proof}
 
 \begin{lemma}[Reduction modulo $m$]\label{lem:reduce}
-Let $m\ge2$, $M\ge1$, $S\subseteq[0,M-1]\cap\Z$, and $1\le j\le r$. Then
+Let $m\ge1$, $M\ge1$, $S\subseteq[0,M-1]\cap\Z$, and $j\ge1$. Then
 \[
-E_j^{\Zm}(S\bmod m)\le\Bigl(2\Bigl\lfloor\frac{j(M-1)}m\Bigr\rfloor+1\Bigr)E_j^{\Z}(S).
+E_j^{\Zm}(S\bmod m) \le \bigl(2\lfloor j(M-1)/m\rfloor + 1\bigr)\,E_j^{\Z}(S).
 \]
 \end{lemma}
 
 \begin{proof}
-Choose $S'\subseteq S$ containing exactly one element of each residue class
-represented by $S$. Pairs of $j$-tuples counted by $E_j^{\Zm}(S\bmod m)$ lift
+Choose $S'\subseteq S$ containing exactly one representative of each residue
+class in $S\bmod m$. Pairs of $j$-tuples counted by $E_j^{\Zm}(S\bmod m)$ lift
 injectively to pairs of $j$-tuples from $S'$ whose integer sums differ by $qm$
-with $|q|\le j(M-1)/m$. For each such $q$, apply Lemma~\ref{lem:shift} in $\Z$,
-and use $E_j^{\Z}(S')\le E_j^{\Z}(S)$.
+with $|q|\le\lfloor j(M-1)/m\rfloor$. Applying Lemma~\ref{lem:shift} in $\Z$ to
+each such $q$ and using $E_j^{\Z}(S')\le E_j^{\Z}(S)$ gives the bound.
 \end{proof}
 
 \begin{proposition}\label{prop:cyclic}
-Let $m\ge2$ and let $k\ge1$ be least with $p^{rk}\ge m$. Put $N=p^k$, so that
-$m\le N^r<p^rm$ and $k\le1+\log m/(r\log p)$. Define
+Let $r\ge2$ and $m\ge2$. Choose the prime chain $p_1,\dots,p_t$ and modulus
+$N=Q_t$ from Lemma~\ref{lem:chain}, and the exact $r$-colour tiling
+$A_0,\dots,A_{r-1}$ of $G_N$ from Corollary~\ref{cor:multiscale}. Define
 \begin{equation}\label{eq:Bm}
-B^{(i)}_m=\bigcup_{c=0}^{r-1}\bigl(\phi(D_i)-cN^{i+1}\bigr)\bmod m,
-\qquad B_m=\bigcup_{i=0}^{r-1}B^{(i)}_m\subseteq\Zm .
+B_m^{(i)} = \bigcup_{c=0}^{r-1} \bigl(\phi(A_i)-cN^{i+1}\bigr)\bmod m,
+\qquad
+B_m = \bigcup_{i=0}^{r-1} B_m^{(i)} \subseteq \Zm.
 \end{equation}
-Then $B^{(0)}_m+\dots+B^{(r-1)}_m=\Zm$, $|B_m|\le r^2N<r^2p\,m^{1/r}$, and for
-$1\le j\le r$
+Then $B_m^{(0)}+\dots+B_m^{(r-1)}=\Zm$, $|B_m|\le r^2 N\le r^2(2r+2)m^{1/r}$,
+and for every $1\le j\le r$,
 \begin{equation}\label{eq:cyclic-energy}
-E_j^{\Zm}(B_m)\le W_jH_j,\qquad
-W_j=2r\cdot r^{4j}(2j-1)^{r-1}(1+2jp^r).
+E_j^{\Zm}(B_m) \le r^{4j}\bigl(2j(2r+2)^r+1\bigr)(2j-1)^{r-1}
+  \max_{0\le i<r} E_j^{G_N}(A_i).
 \end{equation}
-Consequently $E_j^{\Zm}(B_m)\le V_jm^{j/r}$ for $j<r$ and
-$E_r^{\Zm}(B_m)\le V_rm\log m$, where
-\begin{align*}
-V_j&=W_j\,j!\,p^j\Bigl(1+\frac{p^{r-1}}{p^{r-j}-1}\Bigr)\qquad(1\le j<r), \\
-V_r&=W_r\,r!\,p^r\Bigl(\frac{1+p^{r-1}}{\log2}+\frac{p^{r-1}}{r\log p}\Bigr).
-\end{align*}
+Consequently there is $C'_r>0$ depending only on $r$ such that
+$|B_m|\le C'_r m^{1/r}$, $E_j^{\Zm}(B_m)\le C'_r m^{j/r}$ for $1\le j<r$, and
+$E_r^{\Zm}(B_m)\le C'_r m\log\log(10m)$.
 \end{proposition}
 
 \begin{proof}
-\emph{Coverage.} Let $b\in\{0,\dots,m-1\}$. Since $m\le N^r$, $b=\phi(z)$ for
-a unique $z\in G$. By Lemma~\ref{lem:tiling} there are $w^{(i)}\in D_i$ with
-$\sum_iw^{(i)}=z$ in $G$. In each coordinate $c$ the integer sum
-$\sum_iw^{(i)}_c$ lies in $[0,r(N-1)]$, so it equals $z_c+\kappa_cN$ with
-$0\le\kappa_c\le r-1$. Hence, as integers,
+\emph{Coverage.} Let $b\in\{0,\dots,m-1\}$. Since $m\le N^r$, $b=\phi(z)$ for a
+unique $z\in G_N$. By exact tiling there are $w^{(i)}\in A_i$ with
+$\sum_i w^{(i)}=z$ in $G_N$. In each coordinate $c$, the integer sum
+$\sum_i w_c^{(i)}\in[0,r(N-1)]$ equals $z_c+\kappa_c N$ with
+$0\le\kappa_c\le r-1$. Thus
 \[
-\sum_{i=0}^{r-1}\phi(w^{(i)})=\sum_c(z_c+\kappa_cN)N^c=b+\sum_{c=0}^{r-1}\kappa_cN^{c+1}.
+\sum_{i=0}^{r-1}\phi(w^{(i)})
+= \sum_{c=0}^{r-1}(z_c+\kappa_c N)N^c
+= b + \sum_{c=0}^{r-1}\kappa_c N^{c+1}.
 \]
-Attach the carry of coordinate $c$ to colour $i=c$. The elements
-$\phi(w^{(i)})-\kappa_iN^{i+1}\in\phi(D_i)-\kappa_iN^{i+1}$, $0\le i\le r-1$,
-sum to $b$ in $\Z$, hence modulo $m$. The top carry $\kappa_{r-1}N^r$ must be
-removed as well, because $m\nmid N^r$ in general.
+Subtracting $\kappa_i N^{i+1}$ from colour $i$ yields integers
+$\phi(w^{(i)})-\kappa_i N^{i+1}$ whose sum is $b$ in $\Z$, and whose residue
+classes modulo $m$ lie in $B_m^{(i)}$ and sum to $b\bmod m$.
 
-\emph{Size.} $|B_m|\le r^2|D|=r^2N$ and $N^r<p^rm$.
-
-\emph{Energy.} Each of the $r^2$ pieces in \eqref{eq:Bm} is a translate of
-$\phi(D_i)\bmod m$, with $\phi(D_i)\subseteq[0,N^r-1]$. By Lemma~\ref{lem:reduce}
-with $M=N^r<p^rm$, then Lemma~\ref{lem:encode} and Corollary~\ref{cor:goodD},
-\[
-E_j^{\Zm}(\phi(D_i)\bmod m)\le(1+2jp^r)(2j-1)^{r-1}\cdot2rH_j .
-\]
-Lemma~\ref{lem:union} with $h=r^2$ gives \eqref{eq:cyclic-energy}. For
-$j<r$, use $N^j<p^jm^{j/r}$. For $j=r$, use $N^r<p^rm$,
-$k\le1+\log m/(r\log p)$, and $1\le\log m/\log2$.
+\emph{Size and energy.} Each of the $r^2$ pieces in \eqref{eq:Bm} has size at
+most $N$, so $|B_m|\le r^2 N\le r^2(2r+2)m^{1/r}$. Each piece is a translate of
+$\phi(A_i)\bmod m$ with $\phi(A_i)\subseteq[0,N^r-1]$. Applying
+Lemma~\ref{lem:reduce} with $M=N^r\le(2r+2)^r m$ (so
+$\lfloor j(N^r-1)/m\rfloor\le j(2r+2)^r$), Lemma~\ref{lem:encode}, and
+Lemma~\ref{lem:union} with $h=r^2$ gives \eqref{eq:cyclic-energy}. Substituting
+Corollary~\ref{cor:multiscale} and Lemma~\ref{lem:chain} (using
+$N^j\le(2r+2)^j m^{j/r}$ and $1+t\le C_{\mathrm{chain}}\log\log(10m)$) proves
+Theorem~\ref{thm:cyclic}.
 \end{proof}
-
-Proposition~\ref{prop:cyclic} proves Theorem~\ref{thm:cyclic} with $B=B_m$.
 
 \section{The integer basis}\label{sec:integers}
 
 For $m\ge2$ let $C_m\subseteq\{0,\dots,m-1\}$ be the set of least nonnegative
-representatives of $B_m$, and $C_m^{(i)}$ that of $B_m^{(i)}$. An equality of
-integer sums from $C_m$ is also an equality modulo $m$, and $C_m\to B_m$ is a
-bijection. Hence
+representatives of $B_m$. Since $C_m\to B_m$ is a bijection and an integer sum
+equality implies equality modulo $m$,
 \begin{equation}\label{eq:Cm}
-E_j^{\Z}(C_m)\le E_j^{\Zm}(B_m).
+E_j^{\Z}(C_m) \le E_j^{\Zm}(B_m) \qquad (1\le j\le r).
 \end{equation}
 Set
 \[
-S_0=\frac{r(r+1)}2,\qquad L=S_0+r-1,\qquad T=r+2L-1-S_0,
+S_0=\frac{r(r+1)}{2}, \qquad L_0=S_0+r-1, \qquad T=r+2L_0-1-S_0,
 \]
 \[
-A_m=\bigcup_{\ell=1}^{T}(C_m+\ell m),\qquad A=\bigcup_{a\ge1}A_{2^a}.
+A_m = \bigcup_{\ell=1}^T (C_m + \ell m), \qquad
+A = \bigcup_{a\ge1} A_{2^a}.
 \]
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-\emph{Coverage by distinct summands.} Every integer $n\ge2L$ lies in
-$[Lm,2Lm)$ for some $m=2^a$, $a\ge1$. Write $n=tm+b$ with $0\le b<m$, so
-$L\le t\le2L-1$. By Proposition~\ref{prop:cyclic} there are
-$c_1\in C_m^{(0)},\dots,c_r\in C_m^{(r-1)}$ with
-$\sum_{i=1}^r c_i\equiv b\pmod m$. Since
+\emph{Coverage by distinct summands.} Every integer $n\ge 2L_0$ lies in
+$[L_0m,2L_0m)$ for some dyadic $m=2^a$, $a\ge1$. Write $n=tm+b$ with
+$0\le b<m$, so $L_0\le t\le 2L_0-1$. By Proposition~\ref{prop:cyclic} there are
+$c_1,\dots,c_r\in C_m$ with $\sum_{i=1}^r c_i\equiv b\pmod m$. Since
 $0\le\sum_{i=1}^r c_i\le r(m-1)$, we have $\sum_{i=1}^r c_i=b+qm$ with
-$0\le q\le r-1$, and so $S_0\le t-q\le2L-1$. Take the shifts $\ell_i=i$ for
-$1\le i\le r-1$ and $\ell_r=r+(t-q-S_0)$. These are distinct integers in
-$[1,T]$, and $\sum_{i=1}^r\ell_i=\binom r2+r+t-q-S_0=t-q$. The elements
-$c_i+\ell_im\in A_m$ ($1\le i\le r$) lie in the disjoint intervals
-$[\ell_im,(\ell_i+1)m)$, so they are distinct. Their sum is
-$b+qm+(t-q)m=n$.
+$0\le q\le r-1$, so $S_0\le t-q\le 2L_0-1$. Take shifts $\ell_i=i$
+($1\le i\le r-1$) and $\ell_r=r+(t-q-S_0)$. These are distinct integers in
+$[1,T]$ summing to $t-q$. The elements $c_i+\ell_i m\in A_m$ lie in the
+disjoint intervals $[\ell_i m,(\ell_i+1)m)$, hence are pairwise distinct and
+sum to $n$.
 
-\emph{Energy and density.} Let $x\ge2$ and $J=\lfloor\log_2x\rfloor$. Every
+\emph{Energy and density.} Let $x\ge2$ and $J=\lfloor\log_2 x\rfloor$. Every
 element of $A_{2^a}$ is at least $2^a$, so
-$A(x)\subseteq\bigcup_{a=1}^J\bigcup_{\ell=1}^T(C_{2^a}+\ell2^a)$. Put
-$w_j(x)=1$ for $j<r$ and $w_r(x)=\log x$. By \eqref{eq:Cm} and
-Proposition~\ref{prop:cyclic}, $E_j^{\Z}(C_{2^a})\le V_j2^{aj/r}w_j(x)$ for $a\le J$.
-Lemma~\ref{lem:union} and translation invariance give
+$A(x)\subseteq\bigcup_{a=1}^J\bigcup_{\ell=1}^T(C_{2^a}+\ell 2^a)$. Since
+$L(y)=\log\log(10y)$ is positive and nondecreasing on $[2,\infty)$, for every
+$1\le a\le J$ we have $E_r^{\Z}(C_{2^a})\le C'_r\,2^a L(x)$ by \eqref{eq:Cm}
+and Proposition~\ref{prop:cyclic}. Applying Lemma~\ref{lem:union} and
+translation invariance,
 \begin{align*}
-E_j^{\Z}(A(x))^{1/(2j)}
-&\le T\,V_j^{1/(2j)}w_j(x)^{1/(2j)}\sum_{a=1}^J2^{a/(2r)} \\
-&\le\frac{T\,V_j^{1/(2j)}}{1-2^{-1/(2r)}}\,w_j(x)^{1/(2j)}x^{1/(2r)} .
+E_r^{\Z}(A(x))^{1/(2r)}
+&\le T\,(C'_r L(x))^{1/(2r)} \sum_{a=1}^J 2^{a/(2r)} \\
+&\le \frac{T\,(C'_r L(x))^{1/(2r)}}{1-2^{-1/(2r)}}\,x^{1/(2r)}.
 \end{align*}
-With $j=r$ and \eqref{eq:moment-energy},
-\[
-\sum_{n\le x}f_r(n)^2\le V_r\Bigl(\frac{T}{1-2^{-1/(2r)}}\Bigr)^{2r}x\log x .
-\]
-With $j=1$ we get $|A(x)|=E_1^{\Z}(A(x))\le V_1(T/(1-2^{-1/(2r)}))^2x^{1/r}$
-for all $x\ge2$. For $1\le x<2$ we have $A(x)=\emptyset$ since $\min A\ge2$.
-Taking $C_r=\max\bigl(V_r(T/(1-2^{-1/(2r)}))^{2r},\,V_1(T/(1-2^{-1/(2r)}))^2\bigr)$
-completes the proof.
+Raising to the $2r$-th power and applying \eqref{eq:moment-energy} yields
+$\sum_{n\le x}f_r(n)^2\le C_r\,x\log\log(10x)$ for all real $x\ge2$. Similarly,
+$|A(x)|\le\sum_{a=1}^J T|C_{2^a}|\le TC'_r\sum_{a=1}^J 2^{a/r}=O_r(x^{1/r})$
+for $x\ge2$, while $A(x)=\emptyset$ for $1\le x<2$ since $\min A\ge2$.
 \end{proof}
 
-\section{Remarks: why the method stops at \texorpdfstring{$x\log x$}{x log x}}\label{sec:remarks}
+\section{Sharpness, obstructions, and why the method stops at $x\log\log x$}\label{sec:remarks}
 
-\subsection{The random model is sharp}
+\subsection{Sharpness of the Vandermonde multi-scale lift}
 
-\begin{remark}\label{rem:sharp}
-The first-moment bound of Proposition~\ref{prop:firstmoment} is sharp for
-$j=r$: if $k\ge3$ then $\E\,E_r^G(D)\ge\frac14(k-2)p^{r-1}N^r$. Fix $s$
-with $2\le s\le k-1$, so that $p^s>r^2$. At least $N^r(1-\binom r2p^{-s})\ge N^r/2$
-tuples $\mathbf t$ have pairwise distinct residues modulo $p^s$. For each such
-$\mathbf t$, choose $u_b\in[0,N)$ satisfying $u_b\equiv t_b+p^sv_b\pmod N$ with
-$0\le v_b<N/p^s$ free for $b<r$. Then
-$u_r$ is fixed by the sum condition and lies in the right class modulo $p^s$
-automatically. Since the residues are distinct, the multisets agree modulo
-$p^{s+1}$ only if $p\mid v_b$ for all $b<r$, which excludes a fraction
-$p^{-(r-1)}\le\frac12$. This gives at least $\frac14N^r(N/p^s)^{r-1}$ pairs with
-$s(\mathbf t,\mathbf u)=s$. The proof of Proposition~\ref{prop:firstmoment}
-shows that each such pair is an energy pair with probability exactly
-$p^{-(r-1)(k-1-s)}$. So level $s$ contributes at least $\frac14p^{r-1}N^r$. Thus a
-first-moment argument over uniformly random digits cannot do better. This
-statement concerns $E_r^G(D)$ in $G$. We have not proved a matching lower bound
-for $E_r^{\Zm}(B_m)$, although the numerics in Section~\ref{subsec:numerics}
-are consistent with growth like $m\log m$.
-\end{remark}
+The factor $\log\log N$ is inherent to the group-$G_N$ energy of iterated
+Vandermonde lifts on $(\ZN)^r$: no choice of labels or offsets can beat it (we
+do not prove a matching lower bound directly for the projected cyclic energy
+$E_r^{\Zm}(B_m)$).
 
-\subsection{Tilings of cyclic \texorpdfstring{$p$}{p}-groups}
+A \emph{fibre line} for a step $q\to qp$ ($q\ge 1$, $p\ge 2$ prime) in $G_{qp}$
+is a coset $L=x+\{t\cdot qv:t\in\Z/p\Z\}$ of a cyclic subgroup of order $p$,
+where $x\in G_{qp}$ and $v\in(\Z/p\Z)^r$ satisfies $v_0=1$.
 
-The next proposition explains why exact tilings cannot give a linear bound, at
-least in cyclic groups of prime-power order. For $A\subseteq\Z/p^L\Z$ and
-$0\le j\le L$, let $\pi_j:\Z/p^L\Z\to\Z/p^j\Z$ be reduction, and define the
-\emph{collision support}
+\begin{theorem}[Fourier shell bound and $\Omega_r(\log\log N)$ sharpness]\label{thm:tree-sharp}
+Fix $r\ge2$ and let $1\le q_0\mid q_1\mid\dots\mid q_t=N$ with step ratios
+$b_\ell=q_\ell/q_{\ell-1}\ge2$.
+\begin{enumerate}[\upshape(i)]
+\item \emph{(Fourier shell lower bound.)} If $F\subseteq G_N$ has size $N$ and
+  for every $0\le\ell\le t$ its reduction modulo $q_\ell$ maps $F$ onto
+  $q_\ell$ points with uniform fibre size $N/q_\ell$, then
+  \[
+  \frac{E_r^{G_N}(F)}{N^r}
+  \ge 1 + \sum_{\ell=1}^t \frac{(1-b_\ell^{-(r-1)})^r}{(1-b_\ell^{-r})^{r-1}}
+  \ge 1 + (1-2^{-(r-1)})^r t.
+  \]
+\item \emph{(Internal fibre-line step bound.)} If $qp\mid N$ ($q\ge1$, $p\ge2$
+  prime), $F\subseteq G_N$ has uniform fibre size $N/(qp)$ over its reduction
+  $F_{qp}\subseteq G_{qp}$, and $F_{qp}$ contains $q$ disjoint fibre lines in
+  $G_{qp}$, then
+  \[
+  \frac{E_r^{G_N}(F)}{N^r} \ge \left(\frac{p}{q}\right)^{r-1}.
+  \]
+\item \emph{(Sharpness for iterated Vandermonde lifts.)} For every starting
+  modulus $q_0\ge2$, there is an explicit constant $c_{r,q_0}>0$ such that for
+  any list of primes $p_1,\dots,p_t\ge2$ with $N=q_0\prod_{\ell=1}^t p_\ell$
+  and any single colour $F\subseteq G_N$ obtained by $t$ iterated applications
+  of Definition~\ref{def:lift} from any base set of size $q_0$ (with arbitrary
+  labels and offsets),
+  \[
+  \frac{E_r^{G_N}(F)}{N^r} \ge c_{r,q_0}\log\log(10N).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\widehat{1_F}(\xi)=\sum_{x\in F}e(\langle x,\xi\rangle/N)$ be the
+unnormalized discrete Fourier transform on $G_N$, so
+$E_r(F)=N^{-r}\sum_{\xi\in G_N}|\widehat{1_F}(\xi)|^{2r}$. For any $q\mid N$,
+let $H_q\subseteq G_N$ be the subgroup of frequencies pulled back from $G_q$
+($|H_q|=q^r$). By character orthogonality on $G_q$, for every chain modulus $q=q_\ell$
+($0\le\ell\le t$),
 \[
-P_j(A)=\frac{|A|^2}{\sum_{y\in\Z/p^j\Z}|A\cap\pi_j^{-1}(y)|^2}.
+\sum_{\xi\in H_{q_\ell}}|\widehat{1_F}(\xi)|^2
+= q_\ell^r\sum_{y\in G_{q_\ell}}|F\cap\pi_{q_\ell}^{-1}(y)|^2
+= q_\ell^r\cdot q_\ell(N/q_\ell)^2 = N^2 q_\ell^{r-1}.
 \]
-So $P_0(A)=1$, $P_L(A)=|A|$, and $P_{j-1}(A)\le P_j(A)$, since refining a
-partition can only decrease a sum of squares.
+For each $1\le\ell\le t$, the disjoint frequency shell
+$H_{q_\ell}\setminus H_{q_{\ell-1}}$ has size
+$q_\ell^r-q_{\ell-1}^r=q_\ell^r(1-b_\ell^{-r})$ and squared Fourier mass
+$N^2 q_\ell^{r-1}(1-b_\ell^{-(r-1)})$. Applying H\"older's inequality on each
+shell and adding the trivial frequency $\xi=0\in H_{q_0}$ (which contributes
+$N^{2r}/N^{2r}=1$) gives (i).
+
+For (ii), restricting the $2r$-th moment sum to $H_{qp}$ shows that Fourier
+pullback does not increase normalized energy:
+$E_r(F)/N^r\ge E_r(F_{qp})/(qp)^r$. Each fibre line
+$L_a=x_a+\{t\cdot qv_a:t\in\Z/p\Z\}$ has $|L_a|=p$ (since $(v_a)_0=1$) and
+forms a coset of a cyclic subgroup of order $p$, so $E_r(L_a)=p^{2r-1}$.
+Disjointness gives $E_r(F_{qp})\ge q p^{2r-1}$, hence
+$E_r(F)/N^r\ge q p^{2r-1}/(qp)^r=(p/q)^{r-1}$.
+
+For (iii), every iterated Vandermonde lift satisfies the uniform projection
+hypothesis at every intermediate modulus $q_\ell=q_0\prod_{i\le\ell}p_i$ and
+projects modulo $q_\ell$ to $q_{\ell-1}$ disjoint fibre lines of step
+$q_{\ell-1}\to q_{\ell-1}p_\ell$ (whose direction vector $v(\lambda)$ has
+zeroth coordinate $1$). Applying (i) to the chain
+$q_0\mid q_1\mid\dots\mid q_t=N$ and writing $K=E_r(F)/N^r\ge 1$, we get
+$t\le(1-2^{-(r-1)})^{-r}K$. By (ii), $p_\ell/q_{\ell-1}\le K^{1/(r-1)}$, so
+$q_\ell=q_{\ell-1}p_\ell\le K^{1/(r-1)}q_{\ell-1}^2$ for every $\ell$.
+Iterating this recurrence yields the explicit bound
+\[
+\log\log(10N) \le \left(\log(10q_0)+1+\frac{\log 3}{(1-2^{-(r-1)})^r}\right)K,
+\]
+so (iii) holds with
+$c_{r,q_0}=\bigl(\log(10q_0)+1+(\log 3)/(1-2^{-(r-1)})^r\bigr)^{-1}$.
+\end{proof}
+
+\subsection{Why strict digit graphs stop at $x\log x$}
+
+Let $r\ge2$, $p\ge2$, $k\ge1$, and $N=p^k$. A \emph{strict digit table}
+$U=(U_{a,d,v})$ assigns a digit in $\{0,\dots,p-1\}$ to each $1\le a\le r-1$,
+$1\le d\le k-1$, and $0\le v<p^d$. Define
+\[
+g_a(t)=\sum_{d=1}^{k-1} p^d\,U_{a,d,\,t\bmod p^d}\qquad (0\le t<N),
+\]
+the \emph{strict digit graph}
+$D(U)=\{(t,g_1(t),\dots,g_{r-1}(t)):0\le t<N\}\subseteq(\ZN)^r$, and for
+$i\in\Z/r\Z$ its cyclic coordinate rotation
+$D_i(U)=\{(y_{c-i})_c:y\in D(U)\}$. Since the base-$p$ digit of $g_a(t)$ at
+place $d$ depends only on $t\bmod p^d$, the mixed projection onto
+$\Z/p^d\Z\times(\Z/p^{d+1}\Z)^{r-1}$ has $p^d$ fibres of uniform size $p^{k-d}$
+at every digit $0\le d<k$. The same Fourier shell method explains why strict
+digit graphs cannot exploit large primes $p$.
+
+\begin{proposition}[Strict digit-graph energy lower bound]\label{prop:strict-graph}
+Let $r\ge2$, $p\ge2$, and $k\ge1$. For every strict digit table $U$ on
+$(\Z/p^k\Z)^r$ and every rotated colour $D_i=D_i(U)$,
+\[
+\frac{E_r^G(D_i)}{(p^k)^r} \ge 1 + k\,p^{r-1}\bigl(1-p^{-(r-1)}\bigr)^r.
+\]
+\end{proposition}
+
+\begin{proof}
+For each $0\le d<k$, let $\Lambda_d\subseteq H_{p^{d+1}}$ be the frequency
+subgroup pulled back from $\Z/p^d\Z\times(\Z/p^{d+1}\Z)^{r-1}$, of size
+$p^{rd+r-1}$, and let $\Lambda_{-1}=\{0\}$ (the trivial frequency $\xi=0$,
+which contributes $1$ to $E_r(D)/(p^k)^r$). Because the mixed projection of
+$D(U)$ onto $\Z/p^d\Z\times(\Z/p^{d+1}\Z)^{r-1}$ has $p^d$ fibres of size
+$p^{k-d}$, Parseval gives squared mass $(p^k)^2 p^{(r-1)(d+1)}$ on $\Lambda_d$.
+Subtracting the previous band $\Lambda_{d-1}\subseteq H_{p^d}\subseteq\Lambda_d$
+(which has squared mass at most $(p^k)^2 p^{(r-1)d}$) leaves squared mass at
+least $(p^k)^2 p^{(r-1)(d+1)}(1-p^{-(r-1)})$ on at most $p^{rd+r-1}$
+frequencies. These shells $\Lambda_d\setminus\Lambda_{d-1}$ are pairwise
+disjoint across $0\le d<k$. H\"older's inequality on each shell contributes at
+least $p^{r-1}(1-p^{-(r-1)})^r$ to $E_r(D)/(p^k)^r$, and coordinate rotation
+preserves energy.
+\end{proof}
+
+Because Proposition~\ref{prop:strict-graph} charges $\Omega(p^{r-1})$ at every
+level, keeping the normalized group-$G_N$ energy cost per digit level $O_r(1)$
+requires bounded $p$ and $k\asymp\log N$, stopping at $O_r(x\log x)$. Variable-direction affine lines remove the $p^{r-1}$ factor per
+shell and permit $p$ to grow up to $2Q$, replacing $\log N$ steps by
+$\log\log N$ steps.
+
+\subsection{Tilings of cyclic $p$-groups}
+
+For completeness, we recall the structural obstruction in cyclic prime-power
+groups $\Z/p^L\Z$. For $A\subseteq\Z/p^L\Z$ and $0\le j\le L$, let
+$\pi_j:\Z/p^L\Z\to\Z/p^j\Z$ be reduction, and define the \emph{collision
+support} $P_j(A)=|A|^2/\sum_{y\in\Z/p^j\Z}|A\cap\pi_j^{-1}(y)|^2$.
 
 \begin{lemma}[Projection inequality]\label{lem:projection}
 For every prime $p$, every $L\ge0$, every $r\ge2$, and every nonempty
 $A\subseteq\Z/p^L\Z$,
 \[
-\frac{E_r(A)}{p^L}\ge\bigl(1-p^{-(r-1)/r}\bigr)^r\Bigl(\frac{|A|^r}{p^L}\Bigr)^2
-\sum_{j=0}^L\frac{p^j}{P_j(A)^r}.
+\frac{E_r(A)}{p^L}
+\ge \bigl(1-p^{-(r-1)/r}\bigr)^r
+  \left(\frac{|A|^r}{p^L}\right)^{\!2}
+  \sum_{j=0}^L \frac{p^j}{P_j(A)^r}.
 \]
 \end{lemma}
 
 \begin{proof}
-Write $e(t)=e^{2\pi it}$ and $\widehat{1_A}(\xi)=\sum_{a\in A}e(a\xi/p^L)$, so
-$E_r(A)=p^{-L}\sum_\xi|\widehat{1_A}(\xi)|^{2r}$. Let $\Lambda_j$ be the set
-of frequencies of order dividing $p^j$, and $S_j=\Lambda_j\setminus\Lambda_{j-1}$,
-with $S_0=\{0\}$. Then $|S_j|\le p^j$. Parseval on $\Z/p^j\Z$ gives the exact
-identity $\sum_{\xi\in\Lambda_j}|\widehat{1_A}(\xi)|^2=|A|^2\,\ell_j$ with
-$\ell_j=p^j/P_j(A)$. H\"older's inequality on each shell gives
-\begin{align*}
-\sum_{\xi\in S_j}|\widehat{1_A}(\xi)|^{2r}
-&\ge|S_j|^{1-r}\Bigl(\sum_{\xi\in S_j}|\widehat{1_A}(\xi)|^2\Bigr)^r \\
-&\ge|A|^{2r}\bigl(p^{-j(r-1)/r}(\ell_j-\ell_{j-1})\bigr)^r,
-\end{align*}
-with $\ell_{-1}=0$. Put $y_j=p^{-j(r-1)/r}\ell_j=p^{j/r}/P_j(A)$,
-$\rho=p^{-(r-1)/r}$ and $z_j=y_j-\rho y_{j-1}\ge0$. Then
-$y_j=\sum_{i\le j}\rho^{j-i}z_i$. Young's inequality gives
-$\|y\|_{\ell^r}\le(1-\rho)^{-1}\|z\|_{\ell^r}$, so
-$\sum_jz_j^r\ge(1-\rho)^r\sum_jy_j^r$, and $y_j^r=p^j/P_j(A)^r$.
+Write $\widehat{1_A}(\xi)=\sum_{a\in A}e(a\xi/p^L)$, let $\Lambda_j$ be the
+frequencies of order dividing $p^j$ with $\Lambda_{-1}=\emptyset$, and put
+$S_j=\Lambda_j\setminus\Lambda_{j-1}$ ($|S_j|\le p^j$). Parseval gives
+$\sum_{\xi\in\Lambda_j}|\widehat{1_A}(\xi)|^2=|A|^2\ell_j$ with
+$\ell_j=p^j/P_j(A)$ (and $\ell_{-1}=0$). Set $\rho=p^{-(r-1)/r}$, $y_j=p^{j/r}/P_j(A)$ (with $y_{-1}=0$), and
+$z_j=y_j-\rho y_{j-1}\ge 0$. Then $y_j=\sum_{i=0}^j \rho^{j-i} z_i$, so
+H\"older's inequality on each shell and Young's inequality
+($\|y\|_{\ell^r}\le(1-\rho)^{-1}\|z\|_{\ell^r}$) yield the result.
 \end{proof}
 
 \begin{proposition}[Constant-multiplicity tiling obstruction]\label{prop:obstruction}
@@ -598,198 +812,179 @@ Let $p$ be prime, $L\ge1$, $r\ge2$, $\lambda\ge1$, and let
 $A_1,\dots,A_r\subseteq\Z/p^L\Z$ satisfy
 $1_{A_1}*\dots*1_{A_r}\equiv\lambda$ on $\Z/p^L\Z$. Then
 \[
-\frac1r\sum_{i=1}^r\frac{E_r(A_i)}{p^L}\ge\bigl(1-p^{-(r-1)/r}\bigr)^r\,\lambda\,(L+1).
+\frac{1}{r}\sum_{i=1}^r \frac{E_r(A_i)}{p^L}
+\ge \bigl(1-p^{-(r-1)/r}\bigr)^r\,\lambda\,(L+1).
 \]
 In particular, if $B\supseteq A_1\cup\dots\cup A_r$, then
-$E_r(B)\ge(1-p^{-(r-1)/r})^r\lambda(L+1)p^L\gg_{p,r} m\log m$ with $m=p^L$.
+$E_r(B)\ge(1-p^{-(r-1)/r})^r\lambda(L+1)p^L$.
 \end{proposition}
 
 \begin{proof}
-Write $A_i(x)=\sum_{a\in A_i}x^a$ with representatives in $[0,p^L)$. The tiling
-hypothesis says $\prod_iA_i(x)\equiv\lambda(1+x+\dots+x^{p^L-1})\pmod{x^{p^L}-1}$.
-So for each $1\le j\le L$ the cyclotomic polynomial $\Phi_{p^j}$ divides
-$\prod_iA_i$. Since $\Phi_{p^j}$ is irreducible, it divides some $A_{i(j)}$.
-Since $\Phi_{p^j}(x)=\sum_{t<p}x^{tp^{j-1}}$, this happens exactly when, over each
-class modulo $p^{j-1}$, the $p$ classes modulo $p^j$ contain equally many
-elements of $A_{i(j)}$. That gives $P_j(A_{i(j)})=p\,P_{j-1}(A_{i(j)})$, while
-$P_j(A_i)\ge P_{j-1}(A_i)$ for the other $i$. So the ratios
-$\varrho_j=\prod_iP_j(A_i)/\prod_iP_{j-1}(A_i)$ satisfy $\varrho_j\ge p$. Also
-$\prod_{j=1}^L\varrho_j=\prod_i|A_i|=\lambda p^L$. Hence
-$\Delta_j:=p^{-j}\prod_iP_j(A_i)=\prod_{t\le j}(\varrho_t/p)\le\lambda$ for
-every $j$. By Lemma~\ref{lem:projection} and the AM--GM inequality across the
-$r$ sets,
-\begin{align*}
-\frac1r\sum_{i=1}^r\frac{E_r(A_i)}{p^L}
-&\ge(1-\rho)^r\sum_{j=0}^L
-\Bigl(\prod_{i=1}^r\frac{|A_i|^{2r}}{p^{2L}}\cdot\frac{p^j}{P_j(A_i)^r}\Bigr)^{1/r} \\
-&=(1-\rho)^r\sum_{j=0}^L\frac{\lambda^2}{\Delta_j}
-\ge(1-\rho)^r\lambda(L+1).
-\end{align*}
-The last claim follows from monotonicity of energy.
+Writing $A_i(x)=\sum_{a\in A_i}x^a$, the tiling hypothesis forces each
+irreducible cyclotomic polynomial $\Phi_{p^j}$ ($1\le j\le L$) to divide some
+$A_{i(j)}$, which gives $P_j(A_{i(j)})=p\,P_{j-1}(A_{i(j)})$ while
+$P_j(A_i)\ge P_{j-1}(A_i)$ for the remaining $i$. Hence $\Delta_j:=p^{-j}\prod_i P_j(A_i)$ satisfies
+$\Delta_j/\Delta_{j-1}=p^{-1}\prod_i(P_j(A_i)/P_{j-1}(A_i))\ge 1$ and is
+nondecreasing in $j$, so
+$\Delta_j\le\Delta_L=p^{-L}\prod_i|A_i|=\lambda$ for every $0\le j\le L$.
+Applying Lemma~\ref{lem:projection} and AM--GM across the $r$ sets gives the
+bound.
 \end{proof}
 
 \begin{remark}[What is and is not proved]\label{rem:scope}
-Lemma~\ref{lem:projection} and Proposition~\ref{prop:obstruction} are proved
-above in full. They show that no basis of $\Z/p^L\Z$ that \emph{contains} an
-exact, or constant-multiplicity, $r$-fold tiling can have $E_r=O(p^L)$.
-The following are \emph{not} proved here.
-\begin{enumerate}[(a)]
-\item The construction of Section~\ref{sec:cyclic} does not literally fall under
-Proposition~\ref{prop:obstruction}. Its tiling lives in the non-cyclic group
-$(\ZN)^r$ and is transported to $\Zm$ by carry translates, and $m$ need not
-be a prime power. In $(\ZN)^r$ the zero set of a single
-$\widehat{1_{D_i}}$ need not be a union of full shells, so the cyclotomic
-argument does not transfer directly. We do not have a proof that
-$E_r^{\Zm}(B_m)\gg m\log m$ for our sets. Remark~\ref{rem:sharp} gives this
-only for the random model in $G$.
-\item There is no stability version. A basis is a covering, not a tiling.
-Adding an element to a tiling destroys constant multiplicity, so the hypothesis
-of Proposition~\ref{prop:obstruction} fails; the proposition says nothing about
-bases whose representation function is merely bounded below. Indeed, for $r=2$
-the proposition applies to exact tilings, yet Ruzsa's just basis \cite{Ruz90}
-gives cyclic bases with linear energy. The obstruction is a statement about
-tilings, not about the problem.
+\begin{enumerate}[\upshape(a)]
+\item Theorem~\ref{thm:tree-sharp} proves that $\Omega_{r,q_0}(\log\log N)$ is
+  sharp for the group-$G_N$ energy of every iterated Vandermonde lift starting
+  from modulus $q_0$. It does not by itself exclude a better bound after cyclic
+  projection to $\Zm$. Breaking past $O_r(x\log\log x)$ via the group-$G_N$
+  upper bound would therefore require moving outside affine-line multi-scale
+  trees (for instance, unrestricted composite fibres without common
+  intermediate prime projections, or non-tiling coverings with varying
+  multiplicities as in Ruzsa's construction for $r=2$).
+\item Proposition~\ref{prop:obstruction} rules out low-energy ($O(p^L)$)
+  constant-multiplicity tilings of cyclic prime-power groups $\Z/p^L\Z$ as
+  $L\to\infty$ for fixed $p$, where $L+1\asymp_p\log m$; it does not apply to
+  coverings whose representation function varies, nor to our non-cyclic group
+  $G_N$ with carry translates.
+\item Neither Theorem~\ref{thm:tree-sharp} nor
+  Proposition~\ref{prop:obstruction} rules out an affirmative answer to
+  Erd\H{o}s's problem for $r\ge3$.
 \end{enumerate}
-In short, Proposition~\ref{prop:obstruction} explains why constant-multiplicity
-tilings of cyclic prime-power groups lose a factor $\log m$. It does not rule
-out an affirmative answer to the problem for $r\ge3$, which would require a
-covering of $\Zm$ that does not contain such a tiling (for instance, with
-varying but square-integrable multiplicities, as in Ruzsa's construction).
 \end{remark}
 
 \begin{remark}[Thin bases]\label{rem:RS}
 Thinness does not imply a small second moment. In the classical thin bases of
-Raikov and St\"ohr \cite{Rai37,Sto37} (see also \cite{Cas57,Sto55,Nat10}), the
-$i$-th colour consists of the integers whose binary digits are supported on
-positions $\equiv i\pmod r$. With $k$ free positions, every position can
-independently carry equal digit sums on both sides of an $r$-term equation, so
-one colour alone has at least $\binom{2r}r^k$ pairs of ordered $r$-tuples with
-equal sums, all at most $X=r2^{rk}$ (omitting $0$ affects only a negligible
-fraction of pairs). Since $\binom{2r}r>2^r$, this gives
-$\sum_{n\le X}f_r(n)^2\gg_r X^{1+c_r}$ along these scales, where
-$c_r=(\log\binom{2r}r)/(r\log2)-1>0$. Conversely, by Cauchy--Schwarz,
-$\sum_{n\le rx}f_r(n)^2\ge|A(x)|^{2r}/(rx)$, so any basis with second moment
-$O_r(x\log x)$ satisfies $|A(x)|=O_r(x^{1/r}(\log x)^{1/(2r)})$.
+Raikov and St\"ohr \cite{Rai37,Sto37} (see also \cite{Cas57,Sto55,Nat10}), one
+colour supported on binary digit positions $\equiv i\pmod r$ with $k$ free
+positions has at least $\binom{2r}{r}^k$ equal-sum $r$-tuple pairs, all at most
+$X=r2^{rk}$ (this set includes $0$). Fixing one free binary digit to $1$ (for
+$k\ge 1$) leaves $k-1$ free positions and gives at least $\binom{2r}{r}^{k-1}$
+equal-sum $r$-tuple pairs with strictly positive summands. Since
+$\binom{2r}{r}>2^r$, this yields $\sum_{n\le X}f_r(n)^2\gg_r X^{1+c_r}$ with
+$c_r=\frac{\log\binom{2r}{r}}{r\log 2}-1>0$. Conversely, Cauchy--Schwarz gives
+$|A(x)|^{2r}\le rx\sum_{n\le rx}f_r(n)^2$, so any basis with second moment
+$O_r(x\log\log(10x))$ satisfies
+$|A(x)|=O_r(x^{1/r}(\log\log(10rx))^{1/(2r)})$.
 \end{remark}
 
-\subsection{Numerical check}\label{subsec:numerics}
-An independent Python/NumPy implementation (\texttt{verification/verify.py})
-generates random digit tables with fixed seeds ($1192,1193,1194$), enumerates
-every mixed tuple in exact integer arithmetic to verify Lemma~\ref{lem:tiling},
-forms $B_m$, checks $rB_m=\Zm$, and computes $E_r^{\Zm}(B_m)$ by FFT (with
-rounding error below $5\cdot10^{-10}$ and exact integer convolution
-cross-checks at depths $k=1,2$). Table~\ref{tab:numerics} summarizes the
-results for $p=5$ and $m=5^{rk-1}$.
+\subsection{Numerical verification and literature}\label{subsec:numerics}
+
+An independent Python/NumPy check (\texttt{verification/verify\_loglog.py})
+counts all ordered vector sums, computes the exact one-step conditional mean,
+accepts random offset maps satisfying the potential inequality with slack
+factor $2$ ($Z(b)\le 2\,\E[Z(b)]$), and verifies full mixed coverage of $B_m$
+after carry correction at both $m=N^r$ and $m=\lfloor 2N^r/3\rfloor+1$
+(Table~\ref{tab:numerics}). For compact exact enumeration, the base moduli $5$
+and $3$ are smaller than $Q_0=2r+2$, and the table reports colour $0$ at the
+final modulus.
 
 \begin{table}[ht]
 \centering
-\small
-\begin{tabular}{rrrrr}
+\caption{Exact integer enumeration of colour $0$ at the final modulus of the
+multi-scale Vandermonde lift (\texttt{verify\_loglog.py}, slack factor $2$ in
+the potential test). Every tested mixed sum at both $m=N^r$ and
+$m=\lfloor 2N^r/3\rfloor+1$ is covered with zero holes.}
+\label{tab:numerics}
+\begin{tabular}{rlrrr}
 \toprule
-Order $r$ & Depth $k$ & Modulus $m$ & $E_r/m$ & $E_r/(m\log m)$ \\
+Order $r$ & Modulus chain & Conditional mean $E_r$ & Actual $E_r$ & Mixed holes \\
 \midrule
-$3$ & $1$ & $25$ & $3.88\cdot10^4$ & $1.21\cdot10^4$ \\
-$3$ & $2$ & $3\,125$ & $[1.55,1.69]\cdot10^6$ & $[1.93,2.10]\cdot10^5$ \\
-$3$ & $3$ & $390\,625$ & $[2.43,2.87]\cdot10^6$ & $[1.89,2.23]\cdot10^5$ \\
-$3$ & $4$ & $48\,828\,125$ & $[2.93,3.41]\cdot10^6$ & $[1.66,1.92]\cdot10^5$ \\
-$4$ & $1$ & $125$ & $2.28\cdot10^8$ & $4.73\cdot10^7$ \\
-$4$ & $2$ & $78\,125$ & $[1.43,1.60]\cdot10^{10}$ & $[1.27,1.42]\cdot10^9$ \\
-$4$ & $3$ & $48\,828\,125$ & $[1.64,1.66]\cdot10^{10}$ & $[9.27,9.40]\cdot10^8$ \\
+$3$ & $5\to 25\to 125$ & $220\,960\,625$ & $223\,030\,625$ & $0$ \\
+$4$ & $5\to 25$ & $211\,415\,625$ & $172\,765\,625$ & $0$ \\
+$4$ & $3\to 15\to 75$ & $30\,777\,934\,375$ & $28\,460\,921\,875$ & $0$ \\
 \bottomrule
 \end{tabular}
-\caption{Measured ordered cyclic energy $E_r^{\Zm}(B_m)$ over three random digit tables (seeds $1192,1193,1194$) with $p=5$ and $m=5^{rk-1}$. Depth $k=1$ has no random digits.}
-\label{tab:numerics}
 \end{table}
 
-At order $r=3$, $E_3/m$ grows across depths $2$ through $4$, while
-$E_3/(m\log m)$ stays within $[1.66,2.23]\cdot10^5$, consistent with growth of
-order $m\log m$. Two additional checks at dyadic moduli not dividing $N^r$---namely
-$m=32\,768$ at $r=3,k=3$ and $m=4\,096$ at $r=4,k=2$---confirmed full coverage
-with minimum cyclic representation counts $35\,316$ and $5\,183\,536$,
-respectively.
-
-\subsection{Related literature}
-We briefly compare Theorem~\ref{thm:main} with related constructions of thin and
-economical bases. The probabilistic bases of Erd\H{o}s and Tetali \cite{ET90}
-and T\'afula \cite{Taf19}, as well as Vu's thin Waring bases \cite{Vu00}, have
-representation functions of order $\log n$ and hence second moments of order
-$x(\log x)^2$. Classical thin bases \cite{Rai37,Sto37,Sto55,Cas57,Nat10} achieve
-$|A(x)|\asymp x^{1/r}$ but can have polynomially large second moments
-(Remark~\ref{rem:RS}). Ruzsa's just basis \cite{Ruz90}, its quantitative
-refinements \cite{Tan08,Tan10}, and recent bounds on the cyclic Ruzsa number
-\cite{DSZ26} address order $r=2$. Pilatte's theorem \cite{Pil24} constructs an
-asymptotic Sidon basis of order $3$, addressing a different representation
-problem rather than the $r$-fold second moment. To our knowledge, no earlier
-construction for $r\ge3$ achieves $\sum_{n\le x}f_r(n)^2=o(x(\log x)^2)$, and
-Erd\H{o}s's problem \cite{Erd80,EP1192} remains open for $r\ge3$.
+Comparing with the literature: the probabilistic bases of Erd\H{o}s--Tetali
+\cite{ET90} and T\'afula \cite{Taf19} and Vu's thin Waring bases \cite{Vu00}
+achieve $\sum_{n\le x}f_r(n)^2\asymp x(\log x)^2$; classical thin bases
+\cite{Rai37,Sto37,Sto55,Cas57,Nat10} achieve $|A(x)|\asymp x^{1/r}$ (and as
+shown in Remark~\ref{rem:RS}, the Raikov--St\"ohr bases have polynomially
+large second moments); Ruzsa's just basis \cite{Ruz90} and refinements
+\cite{Tan08,Tan10,DSZ26} settle $r=2$; and Pilatte \cite{Pil24} constructs an
+asymptotic Sidon basis of order $3$. Theorem~\ref{thm:main} brings the upper
+bound for every $r\ge3$ down to $O_r(x\log\log(10x))$, leaving Erd\H{o}s's
+linear-moment problem \cite{Erd80,EP1192} open for $r\ge3$.
 
 \section{Formal verification in Lean~4}\label{sec:lean}
 
-Lean~4.14.0 \cite{Lean} with Mathlib revision \texttt{4bbdccd} formally verifies
-Theorem~\ref{thm:main} (for all real $x\ge2$ and $x\ge1$, via
-\texttt{main\_theorem\_real}), Theorem~\ref{thm:cyclic} (including the $r$-color
-mixed-coverage decomposition in $\Zm$, via \texttt{cyclic\_theorem}), every
-numbered lemma, proposition, and corollary in Sections~\ref{sec:energy}
-through~\ref{sec:integers} (Lemma~\ref{lem:reduce} in the form $M=N^r<p^rm$ with
-factor $1+2jp^r$ used in Proposition~\ref{prop:cyclic}), and the core
-inequalities of Remark~\ref{rem:sharp}, Lemma~\ref{lem:projection},
-Proposition~\ref{prop:obstruction}, and Remark~\ref{rem:RS} in
-Section~\ref{sec:remarks}. (In \texttt{Obstruction},
-\texttt{first\_moment\_lower\_bound} is proved via a Fourier-box argument that
-actually gives the lower bound for every digit table $U$, hence on average.) The
-proof is organized into five modules under namespace \texttt{Erdos1192}
-(Table~\ref{tab:lean}). Running \texttt{\#print axioms} on every top-level
-theorem reports only the three standard Lean axioms \texttt{propext},
-\texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}, no
-custom axioms, and no \texttt{native\_decide}.
+Lean~4.14.0 \cite{Lean} with Mathlib revision \texttt{4bbdccd} formally
+verifies Theorem~\ref{thm:main} (real and integer cutoffs, distinct and
+unordered representation-count bounds, the $C^j x^{j/r}$ suborder count bound
+together with $C^j x^{j/r}/x\to 0$, and the all-$n\ge 0$ variant),
+Theorem~\ref{thm:cyclic}, every numbered lemma, proposition, and corollary in
+Sections~\ref{sec:energy}--\ref{sec:remarks} (including general multiplicity
+$M\le(2r+2)Q/p$ in Proposition~\ref{prop:step-moment},
+\texttt{IteratedVandermondeLift} provenance in
+Corollary~\ref{cor:multiscale} from a size-$Q_0$ base set, the general
+mod-$m$ bound Lemma~\ref{lem:reduce}, the leading $1+$ in
+Theorem~\ref{thm:tree-sharp}(i), the direct sharpness bridge on iterated
+Vandermonde lifts Theorem~\ref{thm:tree-sharp}(iii), and the strict digit-graph
+bound Proposition~\ref{prop:strict-graph}), and the stated core inequalities
+and derived bounds of Remark~\ref{rem:RS}
+(\texttt{raikov\_stohr\_energy\_lower\_bound} for the set including $0$,
+\texttt{raikov\_stohr\_exponent\_pos}, \texttt{cauchy\_schwarz\_thinness}, and
+\texttt{thinness\_from\_loglog\_moment}). Note that the Lean proofs of
+Corollary~\ref{cor:multiscale} and Section~\ref{sec:integers} use their own
+explicit positive witness constants rather than the simplified prose values
+$C_{\mathrm{low}},C_{\mathrm{top}},L_0,T$; the positive-summand
+$\gg_r X^{1+c_r}$ sentence in Remark~\ref{rem:RS}, the exact-order-$r$
+definition itself, the informal discussion in Remark~\ref{rem:scope}, the
+heuristic prose in Section~\ref{sec:remarks}, and the numerical/literature
+commentary in Section~\ref{subsec:numerics} are not separate formalized
+theorems.
+
+The library comprises $8{,}912$ lines across $11$ modules under namespace
+\texttt{Erdos1192} ($8{,}923$ lines including the root import file
+\texttt{Erdos1192.lean}; Table~\ref{tab:lean}), retaining the v1.0 fixed-radix
+formalization alongside the new multi-scale proof. Running
+\texttt{\#print axioms} on every exported theorem reports only the three
+standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}, with zero \texttt{sorry}, zero custom axioms, and zero
+\texttt{native\_decide}.
 
 \begin{table}[ht]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{1.5cm}p{1.9cm}p{3.9cm}p{4.3cm}}
+\tiny
+\setlength{\tabcolsep}{2pt}
+\caption{Lean~4 + Mathlib formalization in namespace \texttt{Erdos1192} ($11$
+modules, $8{,}912$ lines). All modules compile under Lean~4.14.0 with Mathlib
+\texttt{4bbdccd}, zero \texttt{sorry}, and only standard axioms.}
+\label{tab:lean}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.16\textwidth}p{0.39\textwidth}p{0.25\textwidth}@{}}
 \toprule
 Paper & Lean module & Key declarations & What Lean verifies \\
 \midrule
-Section~\ref{sec:energy} & \texttt{Energy} &
-\texttt{sum\_\allowbreak repCount\_\allowbreak mul\_\allowbreak shift\_le}, \texttt{energy\_\allowbreak biUnion\_\allowbreak rpow\_le\_zmod}, \texttt{energy\_\allowbreak biUnion\_\allowbreak rpow\_le\_int} &
-Shift bound (Lemma~\ref{lem:shift}) and $L^{2j}$ union inequality (Lemma~\ref{lem:union}) via discrete Fourier analysis. \\
-\addlinespace
-Sections~\ref{sec:tiling}--\ref{sec:firstmoment} & \texttt{DigitTiling} &
-\texttt{exact\_tiling}, \texttt{first\_\allowbreak moment\_\allowbreak bound}, \texttt{exists\_\allowbreak good\_\allowbreak digit\_table} &
-Exact mixed tiling of $(\Z/p^k\Z)^r$ (Lemma~\ref{lem:tiling}), first-moment bound (Proposition~\ref{prop:firstmoment}), and Markov selection (Corollary~\ref{cor:goodD}). \\
-\addlinespace
-Section~\ref{sec:cyclic}, Theorem~\ref{thm:cyclic} & \texttt{CyclicTransfer} &
-\texttt{energy\_\allowbreak encode\_le}, \texttt{energy\_\allowbreak mod\_le}, \texttt{exists\_\allowbreak cyclic\_\allowbreak basis\_reps}, \texttt{cyclic\_\allowbreak theorem} &
-Base-$N$ encoding (Lemma~\ref{lem:encode}), reduction mod~$m$, canonical representatives $C_m$, and Theorem~\ref{thm:cyclic} with $r$-color mixed coverage in $\Zm$. \\
-\addlinespace
-Section~\ref{sec:integers}, Theorem~\ref{thm:main} & \texttt{MainTheorem} &
-\texttt{repCountSet}, \texttt{main\_\allowbreak theorem}, \texttt{main\_\allowbreak theorem\_real} &
-Dyadic integer basis with distinct-summand coverage for $n\ge 2L$, second moment $O_r(x\log x)$ ($x\ge2$), and density $O_r(x^{1/r})$ ($x\ge1$). \\
-\addlinespace
-Section~\ref{sec:remarks} & \texttt{Obstruction} &
-\texttt{first\_\allowbreak moment\_\allowbreak lower\_bound}, \texttt{projection\_\allowbreak inequality}, \texttt{tiling\_\allowbreak obstruction}, \texttt{raikov\_\allowbreak stohr\_\allowbreak energy\_\allowbreak lower\_bound}, \texttt{cauchy\_\allowbreak schwarz\_\allowbreak thinness} &
-Random-model sharpness (Remark~\ref{rem:sharp}), projection inequality (Lemma~\ref{lem:projection}), tiling obstruction (Proposition~\ref{prop:obstruction}), and thin-basis bounds (Remark~\ref{rem:RS}). \\
+Sec.~\ref{sec:energy} & \texttt{Energy} & \raggedright\texttt{sum\_repCount\_mul\_shift\_le},\newline \texttt{energy\_biUnion\_rpow\_le\_zmod},\newline \texttt{energy\_biUnion\_rpow\_le\_int} & Shift bound (Lem.~\ref{lem:shift}) and $L^{2j}$ union inequality (Lem.~\ref{lem:union}). \\
+\addlinespace[2pt]
+Sec.~\ref{sec:lift} & \texttt{PrimeChain} & \raggedright\texttt{logLog10}, \texttt{logLog10\_pos},\newline \texttt{exists\_prime\_chain} & Doubly-exponential prime chain (Lem.~\ref{lem:chain}). \\
+\addlinespace[2pt]
+Sec.~\ref{sec:lift} & \texttt{VandermondeLift} & \raggedright\texttt{axis\_exact\_tiling}, \texttt{lift\_exact\_tiling},\newline \texttt{lift\_first\_moment\_general},\newline \texttt{exists\_good\_lift\_step},\newline \texttt{exists\_multiscale\_tiling} & Axes (Lem.~\ref{lem:axes}), tiling (Lem.~\ref{lem:lift-tiling}), general-$M$ step (Prop.~\ref{prop:step-moment}), induction (Cor.~\ref{cor:multiscale}). \\
+\addlinespace[2pt]
+Secs.~\ref{sec:cyclic}--\ref{sec:integers} & \raggedright\texttt{CyclicTransfer},\newline \texttt{GeneralModTransfer} & \raggedright\texttt{energy\_encode\_le},\newline \texttt{energy\_mod\_le\_general},\newline \texttt{cyclic\_transfer\_from\_tiling},\newline \texttt{integer\_basis\_from\_cyclic\_family},\newline \texttt{all\_nat\_basis\_variant} & Encoding (Lem.~\ref{lem:encode}), mod-$m$ (Lem.~\ref{lem:reduce}), carry transfer, dyadic integer transfer, and Sec.~1 corollaries. \\
+\addlinespace[2pt]
+Thms.~\ref{thm:main}--\ref{thm:cyclic} & \texttt{LogLogTheorem} & \raggedright\texttt{cyclic\_theorem\_loglog},\newline \texttt{main\_theorem\_loglog\_real},\newline \texttt{main\_theorem\_loglog\_all\_nat},\newline \texttt{main\_theorem\_loglog\_variants},\newline \texttt{thin\_basis\_suborder\_little\_o},\newline \texttt{thinness\_from\_loglog\_moment} & Full Thm.~\ref{thm:cyclic} and Thm.~\ref{thm:main} (real/integer cutoffs, distinct/unordered, exact order $r$, all-$n\ge 0$ variant, thinness). \\
+\addlinespace[2pt]
+Sec.~\ref{sec:remarks} & \raggedright\texttt{TreeSharpness},\newline \texttt{SharpnessBridge} & \raggedright\texttt{tree\_shell\_step\_bound\_one\_add},\newline \texttt{vandermonde\_lift\_loglog\_lower\_bound},\newline \texttt{exists\_multiscale\_tiling\_iterated\_sharp},\newline \texttt{digitGraph\_strict\_energy\_lower\_bound} & Fourier shell bound, $\Omega_r(\log\log N)$ sharpness on lifts (Thm.~\ref{thm:tree-sharp}), strict digit-graph bound (Prop.~\ref{prop:strict-graph}). \\
+\addlinespace[2pt]
+Sec.~\ref{sec:remarks} & \raggedright\texttt{DigitTiling},\newline \texttt{MainTheorem},\newline \texttt{Obstruction} & \raggedright\texttt{exact\_tiling}, \texttt{projection\_inequality},\newline \texttt{tiling\_obstruction},\newline \texttt{raikov\_stohr\_energy\_lower\_bound},\newline \texttt{raikov\_stohr\_exponent\_pos},\newline \texttt{cauchy\_schwarz\_thinness} & Fixed-radix digit graphs, cyclic prime-power obstruction (Lem.~\ref{lem:projection}, Prop.~\ref{prop:obstruction}), thin-basis bounds (Rem.~\ref{rem:RS}). \\
 \bottomrule
 \end{tabular}
-\caption{Lean~4 + Mathlib formalization in namespace \texttt{Erdos1192}. All five modules compile under Lean~4.14.0 with Mathlib \texttt{4bbdccd}, zero \texttt{sorry}, and only standard axioms.}
-\label{tab:lean}
 \end{table}
 
 \subsection*{Code and data availability}
-The Lean~4 formalization (\texttt{lean/}), independent Python/NumPy
-verification script (\texttt{verification/verify.py}), and paper sources
-(\texttt{paper/}) are included in the companion release repository at
-\url{https://github.com/xyzzyy/erdos-1192}.
+The Lean~4 formalization (\texttt{lean/}), verification scripts
+(\texttt{verification/}), and paper sources (\texttt{paper/}) are included in
+the companion release repository at \url{https://github.com/xyzzyy/erdos-1192}.
 
 \subsection*{Use of AI tools}
 Large language model assistants were used during this work to explore candidate
 constructions, write verification scripts, assist with the Lean~4 formalization,
 and edit the exposition. Lean~4 formally verifies Theorems~\ref{thm:main}
-and~\ref{thm:cyclic} and the supporting results detailed in
-Section~\ref{sec:lean} using only its standard axioms, and the independent
-Python script cross-checks the finite tiling and cyclic energy computations; the
-author takes full responsibility for the contents of this paper.
+and~\ref{thm:cyclic} and all supporting results detailed in
+Section~\ref{sec:lean} using only its standard axioms; the author takes full
+responsibility for the contents of this paper.
 
 \begin{thebibliography}{99}
 
