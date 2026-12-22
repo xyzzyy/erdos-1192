@@ -3,3 +3,9 @@ import Erdos1192.DigitTiling
 import Erdos1192.CyclicTransfer
 import Erdos1192.MainTheorem
 import Erdos1192.Obstruction
+import Erdos1192.PrimeChain
+import Erdos1192.VandermondeLift
+import Erdos1192.GeneralModTransfer
+import Erdos1192.TreeSharpness
+import Erdos1192.LogLogTheorem
+import Erdos1192.SharpnessBridge

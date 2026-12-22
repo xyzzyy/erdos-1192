@@ -1315,4 +1315,65 @@ theorem first_moment_lower_bound {p k r : ℕ} (hp : Nat.Prime p) (hpr : r < p)
         ((p ^ k : ℕ) : ℝ) ^ r := by rw [sum_const, nsmul_eq_mul, card_univ, mul_comm]
     _ ≤ _ := sum_le_sum fun ω _ => digit_energy_lower_bound hp hpr hr hk ω
 
+/-- Positivity of the Raikov–Stöhr excess exponent `c_r = log(choose(2r, r)) / (r log 2) - 1`
+and its exact identity `choose(2r, r)^k = (2^{rk})^{1 + c_r}`. -/
+theorem raikov_stohr_exponent_pos {r : ℕ} (hr : 2 ≤ r) :
+    let c_r : ℝ := Real.log (Nat.choose (2 * r) r : ℝ) / ((r : ℝ) * Real.log 2) - 1
+    0 < c_r ∧ ∀ k : ℕ, ((Nat.choose (2 * r) r : ℝ) ^ k) =
+      (((2 : ℝ) ^ (r * k)) ^ (1 + c_r)) := by
+  intro c_r
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hr_pos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (show 0 < r by omega)
+  have hchoose_gt : 2 ^ r < Nat.choose (2 * r) r := by
+    have hstrict : ∀ r' : ℕ, 2 ≤ r' → 2 ^ r' < Nat.choose (2 * r') r' := by
+      intro r' hr'
+      induction r' with
+      | zero => omega
+      | succ n ih =>
+        by_cases hn : n ≤ 1
+        · interval_cases n <;> first | omega | decide
+        · have hprev := ih (by omega)
+          have hstep : Nat.choose (2 * (n + 1)) (n + 1) * (n + 1) =
+              Nat.choose (2 * n) n * (2 * (2 * n + 1)) := by
+            have hA : Nat.choose (2 * n + 1) (n + 1) = Nat.choose (2 * n + 1) n := by
+              simpa [show 2 * n + 1 - n = n + 1 by omega] using
+                Nat.choose_symm (show n ≤ 2 * n + 1 by omega)
+            have hC : Nat.choose (2 * n + 2) (n + 1) =
+                Nat.choose (2 * n + 1) n + Nat.choose (2 * n + 1) (n + 1) :=
+              Nat.choose_succ_succ (2 * n + 1) n
+            have hD : Nat.choose (2 * n + 1) n * (n + 1) =
+                Nat.choose (2 * n) n * (2 * n + 1) := by
+              have h := Nat.choose_mul_succ_eq (2 * n) n
+              rw [show 2 * n + 1 - n = n + 1 by omega] at h
+              linarith
+            have heq : 2 * (n + 1) = 2 * n + 2 := by ring
+            rw [heq, hC, hA]
+            linarith
+          have hmul : 2 ^ (n + 1) * (n + 1) < Nat.choose (2 * (n + 1)) (n + 1) * (n + 1) := by
+            rw [hstep, pow_succ]
+            nlinarith
+          exact Nat.lt_of_mul_lt_mul_right hmul
+    exact hstrict r hr
+  have hchoose_pos : (0 : ℝ) < (Nat.choose (2 * r) r : ℝ) := by
+    exact_mod_cast (show 0 < Nat.choose (2 * r) r by
+      exact lt_trans (pow_pos (by omega) r) hchoose_gt)
+  have h2r_lt : (2 : ℝ) ^ r < (Nat.choose (2 * r) r : ℝ) := by exact_mod_cast hchoose_gt
+  have hlog_lt : (r : ℝ) * Real.log 2 < Real.log (Nat.choose (2 * r) r : ℝ) := by
+    rw [← Real.log_pow]
+    exact Real.log_lt_log (by positivity) h2r_lt
+  constructor
+  · have : 1 < Real.log (Nat.choose (2 * r) r : ℝ) / ((r : ℝ) * Real.log 2) :=
+      (one_lt_div (by positivity)).mpr hlog_lt
+    dsimp only [c_r]
+    linarith
+  · intro k
+    have h1c : 1 + c_r = Real.log (Nat.choose (2 * r) r : ℝ) / ((r : ℝ) * Real.log 2) := by
+      dsimp only [c_r]; ring
+    rw [h1c, Real.rpow_def_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ (r * k)),
+      Real.log_pow, Nat.cast_mul, ← Real.rpow_natCast,
+      Real.rpow_def_of_pos hchoose_pos]
+    congr 1
+    field_simp [hr_pos.ne', hlog2.ne']
+    ring
+
 end Erdos1192
